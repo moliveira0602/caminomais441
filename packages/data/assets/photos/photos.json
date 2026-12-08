@@ -1,0 +1,123 @@
+[
+  {
+    "id": "porto",
+    "file": "porto.jpg",
+    "title": "File:Sé Catedral do Porto vista da torre do Convento dos Grilos.jpg",
+    "author": "Joseolgon",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:S%C3%A9_Catedral_do_Porto_vista_da_torre_do_Convento_dos_Grilos.jpg",
+    "width": 1800,
+    "height": 1200
+  },
+  {
+    "id": "barcelos",
+    "file": "barcelos.jpg",
+    "title": "File:Barcelos visto de Barcelinhos (45703458555).jpg",
+    "author": "Halley Oliveira",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Barcelos_visto_de_Barcelinhos_(45703458555).jpg",
+    "width": 1800,
+    "height": 1202
+  },
+  {
+    "id": "ponte-de-lima",
+    "file": "ponte-de-lima.jpg",
+    "title": "File:Ponte Velha de Ponte de Lima (3).jpg",
+    "author": "Hugo Ferreira",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ponte_Velha_de_Ponte_de_Lima_(3).jpg",
+    "width": 1800,
+    "height": 1350
+  },
+  {
+    "id": "redondela",
+    "file": "redondela.jpg",
+    "title": "File:Redondela Viadukt.jpg",
+    "author": "Kanakari at de.wikipedia",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Redondela_Viadukt.jpg",
+    "width": 1800,
+    "height": 1012
+  },
+  {
+    "id": "caldas-de-reis",
+    "file": "caldas-de-reis.jpg",
+    "title": "File:Caldas, ponte romana 01-04.JPG",
+    "author": "P.Lameiro",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Caldas,_ponte_romana_01-04.JPG",
+    "width": 1800,
+    "height": 1200
+  },
+  {
+    "id": "padron",
+    "file": "padron.jpg",
+    "title": "File:Igrexa de Santiago de Padrón.jpg",
+    "author": "Jordi Gili",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Igrexa_de_Santiago_de_Padr%C3%B3n.jpg",
+    "width": 1800,
+    "height": 1350
+  },
+  {
+    "id": "tui",
+    "file": "tui.jpg",
+    "title": "File:El río Miño a su paso por la Catedral de Tuy.jpg",
+    "author": "Jl FilpoC",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:El_r%C3%ADo_Mi%C3%B1o_a_su_paso_por_la_Catedral_de_Tuy.jpg",
+    "width": 1800,
+    "height": 1014
+  },
+  {
+    "id": "santiago",
+    "file": "santiago.jpg",
+    "title": "File:Catedral de Santiago de Compostela, vista desde el parque de la Alameda (2023).jpg",
+    "author": "Fernando Pascullo",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Catedral_de_Santiago_de_Compostela,_vista_desde_el_parque_de_la_Alameda_(2023).jpg",
+    "width": 1800,
+    "height": 1200
+  },
+  {
+    "id": "caminho-galicia",
+    "file": "caminho-galicia.jpg",
+    "title": "File:Caminho de Santiago na Galícia.jpg",
+    "author": "Eduardo Miyake",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Caminho_de_Santiago_na_Gal%C3%ADcia.jpg",
+    "width": 1800,
+    "height": 1350
+  },
+  {
+    "id": "peregrinos",
+    "file": "peregrinos.jpg",
+    "title": "File:Peregrinos en Figueirido 01.jpg",
+    "author": "Bene Riobó",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Peregrinos_en_Figueirido_01.jpg",
+    "width": 1800,
+    "height": 1200
+  },
+  {
+    "id": "caminho-portugues",
+    "file": "caminho-portugues.jpg",
+    "title": "File:Camino de Santiago - Camino Portugués (2845740343).jpg",
+    "author": "José Antonio Gil Martínez from Vigo, Spain",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Camino_de_Santiago_-_Camino_Portugu%C3%A9s_(2845740343).jpg",
+    "width": 1800,
+    "height": 1350
+  }
+]

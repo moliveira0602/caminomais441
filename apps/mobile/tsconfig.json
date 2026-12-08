@@ -1,0 +1,31 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@/assets/*": [
+        "./assets/*"
+      ],
+      "@camino/data": [
+        "../../packages/data/src/index.ts"
+      ],
+      "@camino/data/brand": [
+        "../../packages/data/src/brand.ts"
+      ],
+      "@camino/data/icons": [
+        "../../packages/data/src/icons.ts"
+      ]
+    },
+    "resolveJsonModule": true
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts",
+    "../../packages/data/src/**/*.ts"
+  ]
+}

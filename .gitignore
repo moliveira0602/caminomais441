@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.expo/
+dist/
+web-build/
+out/
+.cache/
+.DS_Store
+*.pem
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+expo-env.d.ts

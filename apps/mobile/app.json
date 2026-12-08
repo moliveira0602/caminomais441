@@ -1,0 +1,75 @@
+{
+  "expo": {
+    "name": "Camino+",
+    "slug": "camino-plus",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "caminoplus",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "icon": "./assets/images/icon.png",
+      "supportsTablet": true,
+      "bundleIdentifier": "pt.caminoplus.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "A Camino+ usa a sua localização para mostrar a sua posição no Caminho e calcular o progresso da etapa. A localização fica no seu dispositivo."
+      }
+    },
+    "android": {
+      "package": "pt.caminoplus.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#082747",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro",
+      "favicon": "./assets/images/favicon.png",
+      "name": "Camino+",
+      "shortName": "Camino+",
+      "themeColor": "#082747",
+      "backgroundColor": "#F3F5F8",
+      "display": "standalone",
+      "lang": "pt-PT",
+      "description": "O seu companheiro digital no Caminho de Santiago"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#082747",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 96
+        }
+      ],
+      "expo-localization",
+      "expo-sharing",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "A Camino+ usa a sua localização para mostrar a sua posição no Caminho e calcular o progresso da etapa. A localização fica no seu dispositivo."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "A Camino+ usa as suas fotografias apenas para a foto de perfil, guardada neste dispositivo.",
+          "cameraPermission": "A Camino+ usa a câmara apenas para tirar a sua foto de perfil, guardada neste dispositivo."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "backgroundColor": "#F3F5F8"
+  }
+}

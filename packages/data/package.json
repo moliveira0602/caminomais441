@@ -1,0 +1,12 @@
+{
+  "name": "@camino/data",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dados reais (OSM, Copernicus DEM, Wikimedia Commons) e l\u00f3gica de dom\u00ednio partilhada Camino+",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./brand": "./src/brand.ts",
+    "./icons": "./src/icons.ts"
+  }
+}
