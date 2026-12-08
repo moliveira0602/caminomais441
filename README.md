@@ -1,46 +1,158 @@
-# Camino+
+<p align="center">
+  <img src="%C3%8Dcone%20Amarelo%20de%20Concha%20do%20Caminho.png" alt="Camino+" width="96" />
+</p>
 
-O companheiro digital do peregrino no Caminho de Santiago.
+<h1 align="center">Camino+</h1>
 
-| Parte | Pasta | Produção |
+<p align="center">
+  <strong>O companheiro digital do peregrino no Caminho de Santiago.</strong><br />
+  Planear, navegar, registar e viver cada etapa — com informação verificada e fontes visíveis.
+</p>
+
+<p align="center">
+  <a href="https://camino-plus.vercel.app">Site</a> ·
+  <a href="https://camino-plus.expo.app">App (instalar sem loja)</a>
+</p>
+
+---
+
+## Visão geral
+
+O Camino+ é um ecossistema para peregrinos, comércio local e entidades do Caminho de Santiago, composto por:
+
+- **App móvel** para iPhone e Android, instalável diretamente a partir do site como PWA — sem App Store nem Google Play — e também executável de forma nativa com Expo.
+- **Site institucional** com o percurso real num mapa interativo, um planeador de etapas e a instalação da app por QR.
+- **Camada de dados partilhada** com o traçado, as etapas e os serviços do Caminho Português Central, obtidos de fontes abertas e verificáveis.
+
+> **Estado:** versão de pré-visualização. A app e o site funcionam com dados reais; contas, pagamentos e a persistência de contactos de parceiros ainda não estão ativos (ver [Roteiro](#roteiro)).
+
+## Princípios
+
+- **Só dados reais.** Percurso, distâncias, altimetria e serviços vêm de fontes abertas, com a fonte indicada. Nunca se inventam preços, horários, disponibilidade ou contactos.
+- **Emergência nunca é paga.** O botão 112, as coordenadas, os contactos de emergência e o check-in estão sempre disponíveis, sem conta e sem subscrição.
+- **Privacidade por omissão.** Perfil, diário, foto e localização ficam no dispositivo. A visibilidade na comunidade é opcional e nunca mostra a posição exata.
+- **Funciona sem rede.** Percurso e informação de emergência ficam disponíveis offline.
+- **Credencial honesta.** A credencial digital é complementar à oficial e não garante a emissão da Compostela.
+
+## Funcionalidades
+
+### App
+
+| Área | O que faz |
+|---|---|
+| Início | Etapa atual, progresso até Santiago e atalhos para as áreas principais |
+| O meu Caminho | 11 etapas do Caminho Português Central com distância, desnível e dificuldade |
+| Mapa e navegação | Traçado OSM, perfil de altimetria, posição GPS e aviso a mais de 120 m do percurso |
+| Alojamentos e serviços | Albergues, água, farmácias, saúde, restaurantes e lojas ao longo do percurso (OpenStreetMap) |
+| Assistente | Respostas sobre a etapa com fonte e grau de confiança; deteta urgências e encaminha para o 112 |
+| Segurança (SOS) | 112 a um toque, coordenadas para copiar e partilhar, contactos e check-in |
+| Credencial digital | QR do peregrino e histórico de carimbos de parceiros |
+| Diário e relatório | Entradas por etapa e relatório final construído apenas com dados registados |
+| Património | Significado da concha, da seta amarela e pontos de interesse histórico por etapa |
+| Perfil | Ritmo, distância diária, língua, foto de perfil, exportação e eliminação de dados |
+
+Línguas: português, espanhol e inglês completos; francês, alemão e italiano parciais (as chaves em falta recorrem ao inglês).
+
+### Site
+
+- Hero, apresentação da app e mockups reais dos ecrãs
+- Mapa interativo do percurso com seleção de etapa (MapLibre + OpenFreeMap)
+- Planeador de dias por distância diária e ritmo, com o mesmo algoritmo da app
+- Secções de segurança, comunidade, parceiros, instituições, planos e perguntas frequentes
+- Instalação direta da app (instruções para iOS e Android, QR no computador)
+- Animações de scroll (GSAP + ScrollTrigger) e microinterações (Motion), respeitando *reduzir movimento*
+
+## Arquitetura
+
+```
+camino+/
+├── apps/
+│   ├── mobile/        App Expo (iOS, Android e web/PWA)
+│   └── web/           Site institucional Next.js
+├── packages/
+│   └── data/          Percurso, etapas, POIs, fotografias, marca e biblioteca de ícones
+└── scripts/           Importação de dados, fotografias e verificação de ícones
+```
+
+O repositório não usa workspaces npm: cada app tem as suas dependências e importa `@camino/data` diretamente do código-fonte (caminhos TypeScript, Metro e Turbopack).
+
+### Tecnologias
+
+| Camada | Stack |
+|---|---|
+| App | Expo SDK 58, React Native 0.88, Expo Router, Zustand, MapLibre GL (WebView), Phosphor Icons |
+| Site | Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4, GSAP, Motion, MapLibre GL |
+| Dados | OpenStreetMap, Copernicus DEM (via Open-Meteo), Wikimedia Commons |
+| Alojamento | EAS Hosting (app web) · Vercel (site) |
+
+## Dados e fontes
+
+| Dado | Fonte | Licença |
 |---|---|---|
-| App (iOS, Android, PWA instalável sem loja) | `apps/mobile` (Expo) | https://camino-plus.expo.app |
-| Site institucional | `apps/web` (Next.js) | https://camino-plus.vercel.app |
-| Dados e marca partilhados | `packages/data` | — |
+| Traçado e etapas | Relação OSM [12786090](https://www.openstreetmap.org/relation/12786090) via Waymarked Trails | ODbL |
+| Pontos de interesse (2 171) | OpenStreetMap (espelhos Overpass) | ODbL |
+| Altimetria | Copernicus DEM via Open-Meteo | CC BY 4.0 |
+| Previsão do tempo | Open-Meteo | CC BY 4.0 |
+| Mapa base | OpenFreeMap | ODbL / OpenMapTiles |
+| Fotografias | Wikimedia Commons (autor e licença indicados em cada imagem) | CC BY / CC BY-SA |
 
-## Desenvolvimento local
+Os dados são gerados por `scripts/import-camino.mjs` e versionados em `packages/data/data`. A imagem da hero do site é uma ilustração e está identificada como tal.
 
-```bash
-cd apps/mobile && npx expo start --lan   # app (Expo Go no telemóvel, ou web em :8081)
-cd apps/web && npm run dev                # site em http://localhost:3200
-```
+## Começar
 
-## Publicar (ficam sempre online, sem `npm run dev`)
-
-**App (PWA) — EAS Hosting**, projeto `@moliveira0602/camino-plus`:
+Requisitos: Node.js 22+ e npm. Para testar no telemóvel, a app Expo Go.
 
 ```bash
+# App — Expo Go no telemóvel (mesma rede) ou web em http://localhost:8081
 cd apps/mobile
-npx expo export -p web
-npx eas-cli deploy --prod
+npm install
+npx expo start --lan
+
+# Site — http://localhost:3200
+cd apps/web
+npm install
+npm run dev
 ```
 
-**Site — Vercel**, projeto `camino-plus` (Root Directory `apps/web`, inclui ficheiros fora da raiz para `packages/data`):
+### Variáveis de ambiente do site
+
+| Variável | Uso |
+|---|---|
+| `NEXT_PUBLIC_APP_URL` | Endereço da app — botão «Abrir a app» e QR de instalação |
+| `NEXT_PUBLIC_SITE_URL` | Endereço público do site (metadados e partilha) |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Formulário de contacto. Sem elas, o formulário informa que não está ativo e não guarda nada |
+
+As chaves privadas nunca são expostas ao cliente. Use `.env.local` (ignorado pelo Git).
+
+## Verificação
 
 ```bash
-# a partir da raiz do repositório
-npx vercel deploy --prod
-```
-
-Variáveis do site (Vercel → Settings → Environment Variables):
-
-- `NEXT_PUBLIC_APP_URL` — endereço da app (https://camino-plus.expo.app); alimenta o botão «Abrir a app» e o QR de instalação.
-- `NEXT_PUBLIC_SITE_URL` — endereço público do site (metadados e partilha).
-- `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` — ainda não configuradas: o formulário de contacto responde que não está ativo e não guarda nada.
-
-## Verificações
-
-```bash
-cd apps/web && npm run typecheck && npm run lint && npm run check:icons
+cd apps/web    && npm run typecheck && npm run lint && npm run check:icons
 cd apps/mobile && npx tsc --noEmit && npm run check:icons
 ```
+
+`check:icons` garante que a app e o site usam a mesma biblioteca semântica de ícones (`packages/data/src/icons.ts`) e que nenhum ecrã importa o pacote de ícones diretamente.
+
+## Publicação
+
+| Destino | Comando | Produção |
+|---|---|---|
+| App (PWA) — EAS Hosting | `cd apps/mobile && npx expo export -p web && npx eas-cli deploy --prod` | https://camino-plus.expo.app |
+| Site — Vercel | `npx vercel deploy --prod` (a partir da raiz; projeto com Root Directory `apps/web`) | https://camino-plus.vercel.app |
+
+## Roteiro
+
+- [x] App com percurso real, mapa, serviços, assistente, SOS, credencial, diário e perfil
+- [x] Instalação direta como PWA, sem loja
+- [x] Site institucional com mapa, planeador e instalação
+- [ ] Contas e sincronização (Supabase com PostGIS e RLS)
+- [ ] Persistência dos pedidos de parceiros e instituições
+- [ ] Assistente com modelo de linguagem e ferramentas (atualmente responde com dados verificados locais)
+- [ ] Pagamentos (Stripe) para planos Peregrino Plus e parceiros
+- [ ] Portais de Parceiros, Insights e Administração
+- [ ] Rotas adicionais, apenas depois de verificadas
+- [ ] Versões nativas nas lojas (App Store e Google Play)
+
+## Licença
+
+Todos os direitos reservados. Os dados e as fotografias de terceiros mantêm as respetivas licenças, indicadas acima e junto de cada imagem.
