@@ -1,6 +1,6 @@
 import { SHELL_PATH, SHELL_VIEWBOX } from "@camino/data/brand";
 
-type Town = { name: string; km: number; country: "PT" | "ES" };
+type Town = { name: string; km: number; country: "PT" | "ES" | "FR" };
 
 /**
  * O percurso real como uma linha: cada vila no seu quilómetro (traçado OSM), a fronteira em Tui.
@@ -16,15 +16,15 @@ export function RouteStrip({ towns, totalKm, stages }: { towns: Town[]; totalKm:
     <figure className="max-w-3xl" aria-label={`Percurso de ${first.name} a ${last.name}: ${nf.format(totalKm)} km em ${stages} etapas`}>
       <div className="relative mx-3.5 h-14">
         {/* traçado */}
-        <span aria-hidden data-draw className="absolute left-0 right-0 top-[27px] h-[3px] origin-left rounded-full bg-shell-500" />
+        <span aria-hidden data-draw className="absolute left-0 right-0 top-[27px] h-[3px] origin-left rounded-full bg-gold" />
         {towns.map((t, i) => {
           const end = i === 0 || i === towns.length - 1;
           return end ? (
-            <span key={t.name} aria-hidden className="absolute top-[14px] grid size-7 -translate-x-1/2 place-items-center rounded-full bg-navy-950 ring-2 ring-shell-500" style={{ left: `${x(t.km)}%` }}>
-              <svg viewBox={SHELL_VIEWBOX} className="size-4"><path fill="#FFC400" fillRule="evenodd" d={SHELL_PATH} /></svg>
+            <span key={t.name} aria-hidden className="absolute top-[14px] grid size-7 -translate-x-1/2 place-items-center rounded-full bg-forest ring-2 ring-gold" style={{ left: `${x(t.km)}%` }}>
+              <svg viewBox={SHELL_VIEWBOX} className="size-4"><path fill="#FFB800" fillRule="evenodd" d={SHELL_PATH} /></svg>
             </span>
           ) : (
-            <span key={t.name} title={`${t.name} · km ${nf.format(t.km)}`} aria-hidden className="absolute top-[24px] size-[9px] -translate-x-1/2 rounded-full border-2 border-shell-500 bg-navy-950" style={{ left: `${x(t.km)}%` }} />
+            <span key={t.name} title={`${t.name} · km ${nf.format(t.km)}`} aria-hidden className="absolute top-[24px] size-[9px] -translate-x-1/2 rounded-full border-2 border-gold bg-forest" style={{ left: `${x(t.km)}%` }} />
           );
         })}
       </div>

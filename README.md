@@ -22,7 +22,7 @@ O Camino+ é um ecossistema para peregrinos, comércio local e entidades do Cami
 
 - **App móvel** para iPhone e Android, instalável diretamente a partir do site como PWA — sem App Store nem Google Play — e também executável de forma nativa com Expo.
 - **Site institucional** com o percurso real num mapa interativo, um planeador de etapas e a instalação da app por QR.
-- **Camada de dados partilhada** com o traçado, as etapas e os serviços do Caminho Português Central, obtidos de fontes abertas e verificáveis.
+- **Camada de dados partilhada** com o traçado, as etapas e os serviços de quatro rotas — Português Central, Francês, do Norte e Inglês —, obtidos de fontes abertas e verificáveis.
 
 > **Estado:** versão de pré-visualização. A app e o site funcionam com dados reais; contas, pagamentos e a persistência de contactos de parceiros ainda não estão ativos (ver [Roteiro](#roteiro)).
 
@@ -41,7 +41,7 @@ O Camino+ é um ecossistema para peregrinos, comércio local e entidades do Cami
 | Área | O que faz |
 |---|---|
 | Início | Etapa atual, progresso até Santiago e atalhos para as áreas principais |
-| O meu Caminho | 11 etapas do Caminho Português Central com distância, desnível e dificuldade |
+| O meu Caminho | Etapas da rota escolhida (Português Central, Francês, do Norte ou Inglês) com distância, desnível e dificuldade; o progresso é guardado por rota |
 | Mapa e navegação | Traçado OSM, perfil de altimetria, posição GPS e aviso a mais de 120 m do percurso |
 | Alojamentos e serviços | Albergues, água, farmácias, saúde, restaurantes e lojas ao longo do percurso (OpenStreetMap) |
 | Assistente | Respostas sobre a etapa com fonte e grau de confiança; deteta urgências e encaminha para o 112 |
@@ -80,7 +80,7 @@ O repositório não usa workspaces npm: cada app tem as suas dependências e imp
 
 | Camada | Stack |
 |---|---|
-| App | Expo SDK 58, React Native 0.88, Expo Router, Zustand, MapLibre GL (WebView), Phosphor Icons |
+| App | Expo SDK 58, React Native 0.88, Expo Router, Zustand, MapLibre GL (WebView), ícones Solar (Iconify), Plus Jakarta Sans + Fraunces |
 | Site | Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4, GSAP, Motion, MapLibre GL |
 | Dados | OpenStreetMap, Copernicus DEM (via Open-Meteo), Wikimedia Commons |
 | Alojamento | EAS Hosting (app web) · Vercel (site) |
@@ -89,11 +89,12 @@ O repositório não usa workspaces npm: cada app tem as suas dependências e imp
 
 | Dado | Fonte | Licença |
 |---|---|---|
-| Traçado e etapas | Relação OSM [12786090](https://www.openstreetmap.org/relation/12786090) via Waymarked Trails | ODbL |
+| Traçado e etapas | Relações OSM via Waymarked Trails: Central [12786090](https://www.openstreetmap.org/relation/12786090), Francês [2163573](https://www.openstreetmap.org/relation/2163573), Norte [19001007](https://www.openstreetmap.org/relation/19001007), Inglês [1102966](https://www.openstreetmap.org/relation/1102966) | ODbL |
 | Pontos de interesse (2 171) | OpenStreetMap (espelhos Overpass) | ODbL |
 | Altimetria | Copernicus DEM via Open-Meteo | CC BY 4.0 |
 | Previsão do tempo | Open-Meteo | CC BY 4.0 |
 | Mapa base | OpenFreeMap | ODbL / OpenMapTiles |
+| Ícones | [Solar](https://icones.js.org/collection/solar) © 480 Design (via Iconify) | CC BY 4.0 |
 | Fotografias | Wikimedia Commons (autor e licença indicados em cada imagem) | CC BY / CC BY-SA |
 
 Os dados são gerados por `scripts/import-camino.mjs` e versionados em `packages/data/data`. A imagem da hero do site é uma ilustração e está identificada como tal.
@@ -150,7 +151,8 @@ cd apps/mobile && npx tsc --noEmit && npm run check:icons
 - [ ] Assistente com modelo de linguagem e ferramentas (atualmente responde com dados verificados locais)
 - [ ] Pagamentos (Stripe) para planos Peregrino Plus e parceiros
 - [ ] Portais de Parceiros, Insights e Administração
-- [ ] Rotas adicionais, apenas depois de verificadas
+- [x] Rotas Francesa, do Norte e Inglesa (dados OSM; traçado comunitário, não certificado)
+- [ ] Rotas adicionais (Português da Costa, Interior, Primitivo, Via de la Plata), apenas depois de verificadas — a da Costa aguarda um traçado completo Porto → Viana no OSM
 - [ ] Versões nativas nas lojas (App Store e Google Play)
 
 ## Licença

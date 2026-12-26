@@ -14,12 +14,14 @@ const SOURCES: Record<string, ImageSourcePropType> = {
   "caldas-de-reis": require("../../../../packages/data/assets/photos/caldas-de-reis.jpg"),
   padron: require("../../../../packages/data/assets/photos/padron.jpg"),
   santiago: require("../../../../packages/data/assets/photos/santiago.jpg"),
+  "santiago-obradoiro": require("../../../../packages/data/assets/photos/santiago-obradoiro.jpg"),
+  "santiago-obradoiro-wide": require("../../../../packages/data/assets/photos/santiago-obradoiro-wide.jpg"),
   "caminho-galicia": require("../../../../packages/data/assets/photos/caminho-galicia.jpg"),
   peregrinos: require("../../../../packages/data/assets/photos/peregrinos.jpg"),
   "caminho-portugues": require("../../../../packages/data/assets/photos/caminho-portugues.jpg"),
 };
 
-export type PhotoCredit = { id: string; author: string; license: string; sourceUrl: string; title: string };
+export type PhotoCredit = { id: string; author: string; license: string; sourceUrl: string; title: string; note?: string };
 
 /** Foto representativa de cada destino de etapa (destino → foto; fallback paisagem do Caminho). */
 const STAGE_PHOTO: Record<string, string> = {

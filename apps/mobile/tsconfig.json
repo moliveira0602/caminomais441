@@ -17,6 +17,12 @@
       ],
       "@camino/data/icons": [
         "../../packages/data/src/icons.ts"
+      ],
+      "@camino/data/data/*": [
+        "../../packages/data/data/*"
+      ],
+      "@camino/data/icon-glyphs": [
+        "../../packages/data/src/icon-glyphs.ts"
       ]
     },
     "resolveJsonModule": true

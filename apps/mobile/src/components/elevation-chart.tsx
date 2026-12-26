@@ -43,30 +43,30 @@ export function ElevationChart({ profile, height = 92, progressM, label, compact
         <Svg width={w} height={height}>
           <Defs>
             <LinearGradient id="elev" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={color.blue600} stopOpacity={0.22} />
-              <Stop offset="1" stopColor={color.blue600} stopOpacity={0.02} />
+              <Stop offset="0" stopColor={color.secondary} stopOpacity={0.22} />
+              <Stop offset="1" stopColor={color.secondary} stopOpacity={0.02} />
             </LinearGradient>
           </Defs>
           {[geo.min, geo.mid, geo.max].map((v) => (
-            <Line key={v} x1={padL} x2={w} y1={geo.y(v)} y2={geo.y(v)} stroke={color.line} strokeWidth={1} strokeDasharray={v === geo.min ? undefined : "3,4"} />
+            <Line key={v} x1={padL} x2={w} y1={geo.y(v)} y2={geo.y(v)} stroke={color.border} strokeWidth={1} strokeDasharray={v === geo.min ? undefined : "3,4"} />
           ))}
           {[geo.min, geo.max].map((v) => (
-            <SvgText key={`l${v}`} x={padL - 5} y={geo.y(v) + 3.5} fontSize={9.5} fill={color.muted} textAnchor="end" fontFamily={font.medium}>{String(v)}</SvgText>
+            <SvgText key={`l${v}`} x={padL - 5} y={geo.y(v) + 3.5} fontSize={9.5} fill={color.textSecondary} textAnchor="end" fontFamily={font.medium}>{String(v)}</SvgText>
           ))}
           <Path d={geo.area} fill="url(#elev)" />
-          <Path d={geo.line} stroke={color.blue600} strokeWidth={2} fill="none" strokeLinejoin="round" />
-          {geo.doneLine ? <Path d={geo.doneLine} stroke={color.shell500} strokeWidth={3} fill="none" strokeLinejoin="round" /> : null}
-          {geo.dot ? <Circle cx={geo.dot.cx} cy={geo.dot.cy} r={5} fill={color.blue600} stroke="#fff" strokeWidth={2} /> : null}
+          <Path d={geo.line} stroke={color.secondary} strokeWidth={2} fill="none" strokeLinejoin="round" />
+          {geo.doneLine ? <Path d={geo.doneLine} stroke={color.primary} strokeWidth={3} fill="none" strokeLinejoin="round" /> : null}
+          {geo.dot ? <Circle cx={geo.dot.cx} cy={geo.dot.cy} r={5} fill={color.secondary} stroke={color.white} strokeWidth={2} /> : null}
           {!compact
             ? [0, 0.5, 1].map((f) => (
-                <SvgText key={f} x={geo.x(geo.maxKm * 1000 * f)} y={height - 2} fontSize={9.5} fill={color.muted} textAnchor={f === 0 ? "start" : f === 1 ? "end" : "middle"} fontFamily={font.medium}>
+                <SvgText key={f} x={geo.x(geo.maxKm * 1000 * f)} y={height - 2} fontSize={9.5} fill={color.textSecondary} textAnchor={f === 0 ? "start" : f === 1 ? "end" : "middle"} fontFamily={font.medium}>
                   {`${(geo.maxKm * f).toFixed(f === 0 ? 0 : 1)} km`}
                 </SvgText>
               ))
             : null}
         </Svg>
       ) : (
-        <Text variant="caption" tone="muted">…</Text>
+        <Text variant="caption" tone="textSecondary">…</Text>
       )}
     </View>
   );

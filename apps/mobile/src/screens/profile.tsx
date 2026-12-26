@@ -4,9 +4,10 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import Constants from "expo-constants";
 import { Icons } from "@/components/icon";
-import { route, type Pace } from "@camino/data";
+import { GuideLogo } from "@/components/guide-logo";
+import { ROUTE_CATALOG, route, type Pace } from "@camino/data";
 import { AppHeader, Page, Screen } from "@/components/layout";
-import { Button, Card, Chips, Divider, IconButton, Notice, SectionTitle, Segmented, Text } from "@/components/ui";
+import { Button, Card, Chips, Divider, IconButton, ListRow, Notice, SectionTitle, Segmented, Text } from "@/components/ui";
 import { LOCALES, useT, type Locale } from "@/i18n";
 import { usePilgrim } from "@/store/pilgrim";
 import { canPromptInstall, isStandalone, onInstallAvailable, platformHint, promptInstall } from "@/utils/pwa";
@@ -15,18 +16,22 @@ import { confirmAction } from "@/utils/share";
 import { pickAvatar } from "@/utils/avatar";
 import { color, radius, space } from "@/theme";
 
-const SOURCES = [
-  { label: "OpenStreetMap — percurso e pontos de interesse (ODbL)", url: "https://www.openstreetmap.org/copyright" },
+const sources = () => [
+  { label: "© Colaboradores do OpenStreetMap — mapa, percursos e pontos de interesse (ODbL)", url: "https://www.openstreetmap.org/copyright" },
   { label: `Waymarked Trails — relação OSM ${route.source.relation}`, url: route.source.url },
-  { label: "Open-Meteo — previsão e altimetria (Copernicus DEM, CC BY 4.0)", url: "https://open-meteo.com" },
   { label: "OpenFreeMap — mapa base", url: "https://openfreemap.org" },
+  { label: "FOSSGIS — cálculo de percursos a pé (a posição é enviada só para esse fim)", url: "https://routing.openstreetmap.de" },
+  { label: "Photon (Komoot) — pesquisa de localidades (o texto é enviado ao serviço)", url: "https://photon.komoot.io" },
+  { label: "Open-Meteo — previsão e altimetria (Copernicus DEM, CC BY 4.0)", url: "https://open-meteo.com" },
   { label: "Wikimedia Commons — fotografias (CC BY / CC BY-SA, autor indicado)", url: "https://commons.wikimedia.org" },
+  { label: "Solar Icon Set (Iconify) — ícones (CC BY 4.0)", url: "https://icon-sets.iconify.design/solar/" },
 ];
 
 export function ProfileScreen() {
   const { t, locale, intl } = useT();
   const profile = usePilgrim((s) => s.profile);
   const setProfile = usePilgrim((s) => s.setProfile);
+  const selectRoute = usePilgrim((s) => s.selectRoute);
   const resetAll = usePilgrim((s) => s.resetAll);
   const [installable, setInstallable] = useState(canPromptInstall());
   useEffect(() => onInstallAvailable(() => setInstallable(true)), []);
@@ -78,30 +83,47 @@ export function ProfileScreen() {
               ) : (
                 <Text variant="h2" tone="white">{(profile.name || "P").slice(0, 1).toUpperCase()}</Text>
               )}
-              <View style={styles.avatarBadge}>{busy ? <ActivityIndicator size="small" color={color.navy900} /> : <Icons.camera size={16} color={color.navy900} />}</View>
+              <View style={styles.avatarBadge}>{busy ? <ActivityIndicator size="small" color={color.textPrimary} /> : <Icons.camera size={16} color={color.textPrimary} />}</View>
             </Pressable>
             <View style={{ flex: 1 }}>
               <Text variant="h3">{profile.name || t("profile.title")}</Text>
-              <Text variant="caption" tone="muted">{route.name}{profile.startDate ? ` · ${new Date(profile.startDate + "T00:00:00").toLocaleDateString(intl, { day: "numeric", month: "long" })}` : ""}</Text>
-              <Text variant="caption" tone="muted" style={{ marginTop: 2 }}>{t("profile.photoPrivacy")}</Text>
+              <Text variant="caption" tone="textSecondary">{route.name}{profile.startDate ? ` · ${new Date(profile.startDate + "T00:00:00").toLocaleDateString(intl, { day: "numeric", month: "long" })}` : ""}</Text>
+              <Text variant="caption" tone="textSecondary" style={{ marginTop: 2 }}>{t("profile.photoPrivacy")}</Text>
             </View>
           </View>
           <View style={styles.photoActions}>
-            <Button size="sm" variant="secondary" label={profile.photo ? t("profile.photoChange") : t("profile.photoAdd")} icon={<Icons.camera size={16} color={color.blue700} />} onPress={() => choosePhoto("library")} disabled={busy} />
+            <Button size="sm" variant="secondary" label={profile.photo ? t("profile.photoChange") : t("profile.photoAdd")} icon={<Icons.camera size={16} color={color.secondaryStrong} />} onPress={() => choosePhoto("library")} disabled={busy} />
             {Platform.OS !== "web" ? <Button size="sm" variant="outline" label={t("profile.photoCamera")} onPress={() => choosePhoto("camera")} disabled={busy} /> : null}
             {profile.photo ? <Button size="sm" variant="ghost" label={t("profile.photoRemove")} icon={<Icons.delete size={16} color={color.danger} />} onPress={() => setProfile({ photo: null })} disabled={busy} /> : null}
           </View>
           {photoError ? <Notice tone="warning"><Text variant="caption">{photoError}</Text></Notice> : null}
         </Card>
 
+        <SectionTitle title={t("profile.routeTitle")} />
+        <Card padded={false}>
+          <ListRow icon={<Icons.locate size={20} color={color.secondary} />} title={t("discover.title")} subtitle={t("discover.useGps")} onPress={() => router.push("/descobrir")} />
+          {ROUTE_CATALOG.filter((r) => r.status === "available").map((r, i) => (
+            <View key={r.id}>
+              <Divider />
+              <ListRow
+                title={r.name}
+                subtitle={r.from ? `${r.from} → ${r.to}` : undefined}
+                onPress={() => { void selectRoute(r.id); }}
+                right={profile.routeId === r.id ? <Icons.done size={22} color={color.success} weight="fill" /> : undefined}
+              />
+            </View>
+          ))}
+        </Card>
+        <Text variant="caption" tone="textSecondary" style={{ marginTop: -4 }}>{t("profile.routeChange")}</Text>
+
         <SectionTitle title={t("profile.plan")} />
         <Card style={{ gap: 14 }}>
           <View style={styles.between}>
             <Text variant="label">{t("profile.dailyDistance")}</Text>
             <View style={styles.stepper}>
-              <IconButton label="−" onPress={() => setProfile({ dailyKm: Math.max(10, profile.dailyKm - 1) })}><Icons.remove size={18} color={color.navy900} /></IconButton>
-              <Text variant="h4" tone="navy900" style={{ minWidth: 56, textAlign: "center" }} accessibilityLiveRegion="polite">{profile.dailyKm} km</Text>
-              <IconButton label="+" onPress={() => setProfile({ dailyKm: Math.min(45, profile.dailyKm + 1) })}><Icons.add size={18} color={color.navy900} /></IconButton>
+              <IconButton label="−" onPress={() => setProfile({ dailyKm: Math.max(10, profile.dailyKm - 1) })}><Icons.remove size={18} color={color.textPrimary} /></IconButton>
+              <Text variant="h4" tone="textPrimary" style={{ minWidth: 56, textAlign: "center" }} accessibilityLiveRegion="polite">{profile.dailyKm} km</Text>
+              <IconButton label="+" onPress={() => setProfile({ dailyKm: Math.min(45, profile.dailyKm + 1) })}><Icons.add size={18} color={color.textPrimary} /></IconButton>
             </View>
           </View>
           <Divider />
@@ -121,39 +143,43 @@ export function ProfileScreen() {
           <>
             <SectionTitle title={t("profile.install")} />
             <Card style={{ gap: 10 }}>
-              {hint !== "android" || !installable ? <Text variant="bodySm" tone="inkSoft">{t("install.ios")}</Text> : null}
-              {hint !== "ios" ? <Text variant="bodySm" tone="inkSoft">{installable ? t("install.android") : t("install.androidMenu")}</Text> : null}
-              {installable ? <Button label={t("install.installButton")} icon={<Icons.device size={18} color="#fff" />} onPress={async () => { await promptInstall(); setInstallable(canPromptInstall()); }} /> : null}
+              {hint !== "android" || !installable ? <Text variant="bodySm" tone="textPrimary">{t("install.ios")}</Text> : null}
+              {hint !== "ios" ? <Text variant="bodySm" tone="textPrimary">{installable ? t("install.android") : t("install.androidMenu")}</Text> : null}
+              {installable ? <Button label={t("install.installButton")} icon={<Icons.device size={18} color={color.primaryForeground} />} onPress={async () => { await promptInstall(); setInstallable(canPromptInstall()); }} /> : null}
             </Card>
           </>
         ) : null}
 
         <SectionTitle title={t("profile.account")} />
         <Card style={{ gap: 8 }}>
-          <Text variant="bodySm" tone="inkSoft">{t("profile.accountBody")}</Text>
+          <Text variant="bodySm" tone="textPrimary">{t("profile.accountBody")}</Text>
           <Notice tone="neutral">{t("profile.accountUnavailable")}</Notice>
         </Card>
 
         <SectionTitle title={t("profile.privacy")} />
         <Card style={{ gap: 10 }}>
-          <Text variant="bodySm" tone="inkSoft">{t("profile.privacyBody")}</Text>
-          <Button label={t("profile.exportData")} variant="secondary" icon={<Icons.download size={18} color={color.navy900} />} onPress={exportData} />
-          <Button label={t("profile.redoOnboarding")} variant="outline" icon={<Icons.reset size={18} color={color.navy900} />} onPress={redo} />
-          <Button label={t("profile.deleteData")} variant="danger" icon={<Icons.delete size={18} color="#fff" />} onPress={deleteAll} />
+          <Text variant="bodySm" tone="textPrimary">{t("profile.privacyBody")}</Text>
+          <Button label={t("profile.exportData")} variant="secondary" icon={<Icons.download size={18} color={color.textPrimary} />} onPress={exportData} />
+          <Button label={t("profile.redoOnboarding")} variant="outline" icon={<Icons.reset size={18} color={color.textPrimary} />} onPress={redo} />
+          <Button label={t("profile.deleteData")} variant="danger" icon={<Icons.delete size={18} color={color.white} />} onPress={deleteAll} />
         </Card>
 
         <SectionTitle title={t("profile.about")} />
+        <Card style={{ alignItems: "center", gap: 6 }}>
+          <GuideLogo width={210} />
+          <Text variant="caption" tone="textSecondary" align="center">{t("assistant.tagline")}</Text>
+        </Card>
         <Card padded={false}>
-          {SOURCES.map((s, i) => (
+          {sources().map((s, i) => (
             <View key={s.url}>
               {i > 0 ? <Divider inset={16} /> : null}
-              <Text variant="bodySm" tone="blue600" style={styles.link} accessibilityRole="link" onPress={() => Linking.openURL(s.url)}>
+              <Text variant="bodySm" tone="secondary" style={styles.link} accessibilityRole="link" onPress={() => Linking.openURL(s.url)}>
                 {s.label} ↗
               </Text>
             </View>
           ))}
         </Card>
-        <Text variant="caption" tone="muted" align="center">{t("profile.version", { v: Constants.expoConfig?.version ?? "1.0.0" })}</Text>
+        <Text variant="caption" tone="textSecondary" align="center">{t("profile.version", { v: Constants.expoConfig?.version ?? "1.0.0" })}</Text>
       </Screen>
     </Page>
   );
@@ -161,11 +187,11 @@ export function ProfileScreen() {
 
 const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", gap: 14 },
-  avatar: { width: 76, height: 76, borderRadius: 38, backgroundColor: color.navy900, alignItems: "center", justifyContent: "center" },
+  avatar: { width: 76, height: 76, borderRadius: 38, backgroundColor: color.surfaceDark, alignItems: "center", justifyContent: "center" },
   avatarImg: { width: 76, height: 76, borderRadius: 38 },
-  avatarBadge: { position: "absolute", right: -2, bottom: -2, width: 30, height: 30, borderRadius: 15, backgroundColor: color.shell500, borderWidth: 2, borderColor: "#fff", alignItems: "center", justifyContent: "center" },
+  avatarBadge: { position: "absolute", right: -2, bottom: -2, width: 30, height: 30, borderRadius: 15, backgroundColor: color.primary, borderWidth: 2, borderColor: color.white, alignItems: "center", justifyContent: "center" },
   photoActions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   between: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-  stepper: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: color.canvas, borderRadius: radius.full },
+  stepper: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: color.background, borderRadius: radius.full },
   link: { paddingHorizontal: space[4], paddingVertical: 14 },
 });

@@ -5,10 +5,12 @@
  */
 import routeJson from "../data/portugues-central.json";
 import poisJson from "../data/pois-portugues-central.json";
+import servicesJson from "../data/services-portugues-central.json";
+import { ROUTE_LOADERS } from "./route-loaders";
 
 export type LngLat = [number, number];
 
-export type Town = { id: string; name: string; country: "PT" | "ES"; point: LngLat; km: number; snapDistanceM: number };
+export type Town = { id: string; name: string; country: "PT" | "ES" | "FR"; point: LngLat; km: number; snapDistanceM: number };
 
 export type Stage = {
   id: string;
@@ -43,7 +45,10 @@ export type Route = {
   stages: Stage[];
 };
 
-export type PoiCategory = "accommodation" | "water" | "pharmacy" | "hospital" | "church" | "restaurant" | "supermarket" | "heritage";
+export type PoiCategory =
+  | "accommodation" | "water" | "pharmacy" | "hospital" | "church" | "restaurant" | "supermarket" | "heritage"
+  // serviços (import-services.mjs → services-<rota>.json)
+  | "taxi" | "transport" | "laundry" | "bike" | "gear" | "local";
 export type AccommodationType = "albergue_public" | "albergue_private" | "hostel" | "hotel" | "guest_house" | "local_lodging" | "rural" | "other";
 
 export type Poi = {
@@ -72,22 +77,62 @@ export type Poi = {
 
 export type RouteId = "portugues-central" | "portugues-costa" | "portugues-interior" | "variante-espiritual" | "frances" | "ingles" | "norte" | "primitivo" | "via-de-la-plata";
 
-/** Catálogo de rotas. Só a Central tem dados importados nesta versão. */
-export const ROUTE_CATALOG: { id: RouteId; name: string; status: "available" | "in_validation" | "planned"; approxKm?: number }[] = [
-  { id: "portugues-central", name: "Caminho Português Central", status: "available" },
+/** Catálogo de rotas. "available" = dados OSM importados (traçado, etapas, altimetria, POIs). */
+export const ROUTE_CATALOG: { id: RouteId; name: string; status: "available" | "in_validation" | "planned"; from?: string; to?: string; approxKm?: number }[] = [
+  { id: "portugues-central", name: "Caminho Português Central", status: "available", from: "Porto", to: "Santiago", approxKm: 245 },
+  { id: "frances", name: "Caminho Francês", status: "available", from: "Saint-Jean-Pied-de-Port", to: "Santiago", approxKm: 768 },
+  { id: "norte", name: "Caminho do Norte", status: "available", from: "Irún", to: "Santiago", approxKm: 840 },
+  { id: "ingles", name: "Caminho Inglês", status: "available", from: "Ferrol", to: "Santiago", approxKm: 112 },
   { id: "portugues-costa", name: "Caminho Português da Costa", status: "in_validation" },
   { id: "variante-espiritual", name: "Variante Espiritual", status: "planned" },
   { id: "portugues-interior", name: "Caminho Português Interior", status: "planned" },
-  { id: "frances", name: "Caminho Francês", status: "planned" },
-  { id: "ingles", name: "Caminho Inglês", status: "planned" },
-  { id: "norte", name: "Caminho do Norte", status: "planned" },
   { id: "primitivo", name: "Caminho Primitivo", status: "planned" },
   { id: "via-de-la-plata", name: "Via de la Plata", status: "planned" },
 ];
 
-export const route = routeJson as unknown as Route;
-export const poisMeta = poisJson as unknown as { importedAt: string; source: string; license: string; attribution: string; count: number; pois: Poi[] };
-export const pois: Poi[] = poisMeta.pois;
+export type PoiMeta = { importedAt: string; source: string; license: string; attribution: string; count: number; pois: Poi[] };
+/** `services` vem de services-<rota>.json (importado à parte) e é juntado aos pontos de interesse ao carregar a rota. */
+export type RouteBundle = { route: Route; poisMeta: PoiMeta; services?: PoiMeta };
+
+function withServices(b: RouteBundle): RouteBundle {
+  const extra = b.services?.pois;
+  if (!extra?.length) return { route: b.route, poisMeta: b.poisMeta };
+  const list = [...b.poisMeta.pois, ...extra].sort((x, y) => x.routeKm - y.routeKm);
+  return { route: b.route, poisMeta: { ...b.poisMeta, count: list.length, pois: list } };
+}
+
+/**
+ * Dados por rota. A Central vem embutida (rota por omissão, usada também pelo site); as outras carregam-se
+ * a pedido (import dinâmico → ficheiro separado na web) com loadRoute() e ativam-se com setActiveRoute().
+ */
+const LOADED: Partial<Record<RouteId, RouteBundle>> = {
+  "portugues-central": withServices({ route: routeJson as unknown as Route, poisMeta: poisJson as unknown as PoiMeta, services: servicesJson as unknown as PoiMeta }),
+};
+const LOADERS: Partial<Record<RouteId, () => Promise<RouteBundle>>> = ROUTE_LOADERS;
+
+export function isRouteLoaded(id: RouteId) { return !!LOADED[id]; }
+export async function loadRoute(id: RouteId) {
+  if (!LOADED[id]) {
+    const load = LOADERS[id];
+    if (!load) throw new Error(`Rota sem dados: ${id}`);
+    LOADED[id] = withServices(await load());
+  }
+  return LOADED[id]!;
+}
+
+/** Rota ativa (ligações vivas: ao trocar com setActiveRoute, todo o código que lê `route`/`pois` passa a ver a nova rota). */
+export let route: Route = LOADED["portugues-central"]!.route;
+export let poisMeta: PoiMeta = LOADED["portugues-central"]!.poisMeta;
+export let pois: Poi[] = poisMeta.pois;
+export let activeRouteId: RouteId = "portugues-central";
+
+/** Ativa uma rota já carregada (use loadRoute antes). Devolve false se os dados ainda não existirem. */
+export function setActiveRoute(id: RouteId) {
+  const b = LOADED[id];
+  if (!b) return false;
+  route = b.route; poisMeta = b.poisMeta; pois = b.poisMeta.pois; activeRouteId = id;
+  return true;
+}
 
 export function getStage(n: number): Stage | undefined {
   return route.stages.find((s) => s.number === n);
@@ -119,6 +164,23 @@ export function locateOnStage(stage: Stage, p: LngLat) {
   }
   const scale = acc > 0 ? (stage.distanceKm * 1000) / acc : 1; // corrige simplificação
   return { offRouteM: Math.round(best), doneKm: +((accAtBest * scale) / 1000).toFixed(2), segmentIndex: bestIdx };
+}
+
+/** Ponto do traçado de uma rota mais perto de uma posição qualquer (para sugerir por onde entrar no Caminho). */
+export type RouteAccess = { distanceM: number; routeKm: number; remainingKm: number; point: LngLat; stage: number; townName: string };
+export function nearestOnRoute(r: Route, p: LngLat): RouteAccess {
+  let best: { off: number; stage: Stage; doneKm: number; idx: number } | null = null;
+  for (const st of r.stages) {
+    const loc = locateOnStage(st, p);
+    if (!best || loc.offRouteM < best.off) best = { off: loc.offRouteM, stage: st, doneKm: loc.doneKm, idx: loc.segmentIndex };
+  }
+  const b = best!;
+  const routeKm = +(b.stage.startKm + b.doneKm).toFixed(1);
+  const town = r.towns.reduce((m, t) => (Math.abs(t.km - routeKm) < Math.abs(m.km - routeKm) ? t : m), r.towns[0]);
+  return {
+    distanceM: b.off, routeKm, remainingKm: Math.max(0, +(r.distanceKm - routeKm).toFixed(1)),
+    point: b.stage.geometry[Math.min(b.idx, b.stage.geometry.length - 1)], stage: b.stage.number, townName: town.name,
+  };
 }
 
 /** Limiar a partir do qual a app sugere que o peregrino saiu do traçado. */

@@ -1,5 +1,6 @@
 /**
- * Biblioteca de ícones Camino+ — Phosphor Icons (phosphor-react-native na app, @phosphor-icons/react no site).
+ * Biblioteca de ícones Camino+ — Solar (Iconify · icones.js.org/collection/solar). Os valores abaixo são os nomes Phosphor de origem, mantidos só como histórico;
+ * o desenho real vem de icon-glyphs.ts, gerado por scripts/gen-icons.mjs.
  *
  * Regras:
  *  - Os ecrãs usam sempre o NOME SEMÂNTICO (ex.: "water"), nunca o nome Phosphor — assim o mesmo conceito
@@ -111,6 +112,20 @@ export const ICON_REGISTRY = {
   checkIn: "Heartbeat",
 
   // Meteorologia
+  // Condições (tempo, hora, chegada)
+  wind: "wind",
+  humidity: "waterdrops",
+  uv: "Sun",
+  pressure: "Gauge",
+  temperature: "thermometer",
+  sunrise: "sunrise",
+  sunset: "sunset",
+  arrowUp: "ArrowUp",
+  clock: "ClockCountdown",
+  eta: "FlagCheckered",
+  care: "FirstAidKit",
+  food: "Orange",
+  bottle: "Drop",
   weather: "CloudSun",
   weatherSun: "Sun",
   weatherCloud: "Cloud",

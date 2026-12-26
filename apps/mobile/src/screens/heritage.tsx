@@ -7,7 +7,7 @@ import { Card, EmptyState, SectionTitle, Text } from "@/components/ui";
 import { useT } from "@/i18n";
 import { useJourney } from "@/hooks/use-journey";
 import { photo } from "@/data/photos";
-import { color, radius, space } from "@/theme";
+import { alpha, color, radius, space } from "@/theme";
 import { Icons } from "@/components/icon";
 
 export function HeritageScreen() {
@@ -21,7 +21,7 @@ export function HeritageScreen() {
   const blocks = [
     { icon: <ShellMark size={26} />, title: t("heritage.shellTitle"), body: t("heritage.shellBody") },
     { icon: <CaminoArrow size={26} />, title: t("heritage.arrowTitle"), body: t("heritage.arrowBody") },
-    { icon: <Icons.diary size={24} color={color.shell500} />, title: t("heritage.credentialTitle"), body: t("heritage.credentialBody") },
+    { icon: <Icons.diary size={24} color={color.primary} />, title: t("heritage.credentialTitle"), body: t("heritage.credentialBody") },
   ];
 
   return (
@@ -37,14 +37,14 @@ export function HeritageScreen() {
             </Text>
           ) : null}
         </View>
-        <Text variant="editorial" tone="inkSoft">{t("heritage.intro")}</Text>
+        <Text variant="editorial" tone="textPrimary">{t("heritage.intro")}</Text>
 
         {blocks.map((b) => (
           <Card key={b.title} style={styles.block}>
             <View style={styles.mark}>{b.icon}</View>
             <View style={{ flex: 1, gap: 4 }}>
               <Text variant="h4">{b.title}</Text>
-              <Text variant="bodySm" tone="inkSoft">{b.body}</Text>
+              <Text variant="bodySm" tone="textPrimary">{b.body}</Text>
             </View>
           </Card>
         ))}
@@ -55,16 +55,15 @@ export function HeritageScreen() {
         ) : (
           <Card><EmptyState title={t("common.unknown")} body={t("common.noData")} /></Card>
         )}
-        <Text variant="caption" tone="muted">{t("common.source")}: OpenStreetMap (ODbL)</Text>
       </Screen>
     </Page>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { height: 180, borderRadius: radius.xl, overflow: "hidden", backgroundColor: color.navy900, justifyContent: "flex-end" },
-  heroShade: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(8,39,71,0.25)" },
-  credit: { color: "rgba(255,255,255,0.85)", textTransform: "none", fontSize: 10, padding: space[2], alignSelf: "flex-end" },
+  hero: { height: 180, borderRadius: radius.xl, overflow: "hidden", backgroundColor: color.surfaceDark, justifyContent: "flex-end" },
+  heroShade: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: alpha(color.surfaceDark, 0.25) },
+  credit: { color: alpha(color.white, 0.85), textTransform: "none", fontSize: 10, padding: space[2], alignSelf: "flex-end" },
   block: { flexDirection: "row", gap: 14, alignItems: "flex-start" },
-  mark: { width: 48, height: 48, borderRadius: 24, backgroundColor: color.navy900, alignItems: "center", justifyContent: "center" },
+  mark: { width: 48, height: 48, borderRadius: 24, backgroundColor: color.surfaceDark, alignItems: "center", justifyContent: "center" },
 });

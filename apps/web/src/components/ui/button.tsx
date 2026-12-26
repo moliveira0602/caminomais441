@@ -10,13 +10,13 @@ const base =
   "inline-flex select-none items-center justify-center gap-2 font-semibold transition-[background-color,box-shadow,color,transform] duration-150 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-blue-600 text-white shadow-[0_1px_0_rgb(255_255_255/0.15)_inset,0_2px_6px_rgb(6_74_166/0.25)] hover:bg-blue-700",
-  secondary: "bg-blue-50 text-blue-700 hover:bg-blue-100",
-  outline: "border border-blue-600 bg-white text-blue-600 hover:bg-blue-50",
-  ghost: "text-navy-900 hover:bg-navy-900/5",
-  danger: "bg-danger text-white hover:bg-[#a8202e]",
-  shell: "bg-shell-500 text-navy-950 hover:bg-shell-600",
-  inverse: "bg-white text-navy-900 hover:bg-white/90",
+  primary: "bg-gold text-forest shadow-card hover:bg-gold-hover",
+  secondary: "bg-soft text-ink hover:bg-soft-hover",
+  outline: "border border-green bg-white text-ink hover:bg-sunken",
+  ghost: "text-ink hover:bg-forest/5",
+  danger: "bg-danger text-white hover:bg-danger-ink",
+  shell: "bg-gold text-ink hover:bg-gold-hover",
+  inverse: "bg-white text-ink hover:bg-white/90",
 };
 
 const sizes: Record<ButtonSize, string> = {
@@ -61,9 +61,9 @@ export function IconButton({
   label, className, children, tone = "default", ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string; tone?: "default" | "inverse" | "surface" }) {
   const tones = {
-    default: "text-navy-900 hover:bg-navy-900/6",
+    default: "text-ink hover:bg-forest/6",
     inverse: "text-white hover:bg-white/10",
-    surface: "bg-white text-navy-900 shadow-raised hover:bg-blue-50",
+    surface: "bg-white text-ink shadow-raised hover:bg-soft",
   };
   return (
     <button

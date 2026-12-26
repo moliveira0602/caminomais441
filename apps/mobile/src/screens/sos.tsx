@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Linking, StyleSheet, View } from "react-native";
+import { Linking, Platform, StyleSheet, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { Icons } from "@/components/icon";
 import { AppHeader, Page, Screen } from "@/components/layout";
@@ -14,7 +14,7 @@ import { color, radius, space } from "@/theme";
 /** Emergência: nunca premium, funciona sem conta e sem ligação (exceto obter GPS fresco). */
 export function SosScreen() {
   const { t, intl } = useT();
-  const { request, last, permission } = useLocation();
+  const { request, last, issue } = useLocation();
   const j = useJourney();
   const contacts = usePilgrim((s) => s.contacts);
   const addContact = usePilgrim((s) => s.addContact);
@@ -49,35 +49,35 @@ export function SosScreen() {
         </Card>
 
         <Card style={{ gap: 10 }}>
-          <View style={styles.row}><Icons.pin size={18} color={color.blue600} /><Text variant="h4">{t("sos.coordinates")}</Text></View>
+          <View style={styles.row}><Icons.pin size={18} color={color.secondary} /><Text variant="h4">{t("sos.coordinates")}</Text></View>
           {coords ? (
             <>
               <Text variant="h3" selectable style={{ fontVariant: ["tabular-nums"] }}>{coords}</Text>
-              <Text variant="caption" tone="muted">
+              <Text variant="caption" tone="textSecondary">
                 {t("sos.lastKnown")}: {new Date(last!.at).toLocaleString(intl, { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}
                 {last!.accuracy ? ` · ±${Math.round(last!.accuracy)} m` : ""}
               </Text>
               <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-                <Button label={copied ? t("sos.copied") : t("sos.copy")} variant="secondary" size="sm" icon={copied ? <Icons.done size={16} color={color.success} /> : <Icons.copy size={16} color={color.navy900} />} onPress={copy} />
-                <Button label={t("sos.getLocation")} variant="outline" size="sm" loading={locating} icon={<Icons.locate size={16} color={color.navy900} />} onPress={locate} />
+                <Button label={copied ? t("sos.copied") : t("sos.copy")} variant="secondary" size="sm" icon={copied ? <Icons.done size={16} color={color.success} /> : <Icons.copy size={16} color={color.textPrimary} />} onPress={copy} />
+                <Button label={t("sos.getLocation")} variant="outline" size="sm" loading={locating} icon={<Icons.locate size={16} color={color.textPrimary} />} onPress={locate} />
               </View>
             </>
           ) : (
             <>
-              <Text variant="bodySm" tone="muted">{permission === "denied" ? t("map.locationDenied") : t("sos.noLocation")}</Text>
-              <Button label={t("sos.getLocation")} variant="primary" loading={locating} icon={<Icons.locate size={18} color="#fff" />} onPress={locate} />
+              <Text variant="bodySm" tone="textSecondary">{issue ? t(issue === "denied" && Platform.OS === "web" ? "gps.deniedWeb" : `gps.${issue}`) : t("sos.noLocation")}</Text>
+              <Button label={t("sos.getLocation")} variant="primary" loading={locating} icon={<Icons.locate size={18} color={color.primaryForeground} />} onPress={locate} />
             </>
           )}
         </Card>
 
         <Card style={{ gap: 10 }}>
           <Text variant="h4">{t("sos.shareLocation")}</Text>
-          <Text variant="bodySm" tone="muted">{t("sos.shareBody")}</Text>
-          <Button label={t("sos.shareLocation")} variant="secondary" disabled={!coords} icon={<Icons.share size={18} color={color.navy900} />} onPress={shareLocation} />
+          <Text variant="bodySm" tone="textSecondary">{t("sos.shareBody")}</Text>
+          <Button label={t("sos.shareLocation")} variant="secondary" disabled={!coords} icon={<Icons.share size={18} color={color.textPrimary} />} onPress={shareLocation} />
           <Divider />
           <Text variant="h4">{t("sos.checkin")}</Text>
-          <Text variant="bodySm" tone="muted">{t("sos.checkinBody")}</Text>
-          <Button label={t("sos.checkin")} variant="outline" icon={<Icons.done size={18} color={color.navy900} />} onPress={checkin} />
+          <Text variant="bodySm" tone="textSecondary">{t("sos.checkinBody")}</Text>
+          <Button label={t("sos.checkin")} variant="outline" icon={<Icons.done size={18} color={color.textPrimary} />} onPress={checkin} />
         </Card>
 
         <SectionTitle title={t("sos.contacts")} />
@@ -88,17 +88,17 @@ export function SosScreen() {
               <View style={styles.contact}>
                 <View style={{ flex: 1 }}>
                   <Text variant="label">{c.name}</Text>
-                  <Text variant="caption" tone="muted">{c.phone}</Text>
+                  <Text variant="caption" tone="textSecondary">{c.phone}</Text>
                 </View>
-                <IconButton label={`${t("common.call")} ${c.name}`} onPress={() => Linking.openURL(`tel:${c.phone.replace(/\s/g, "")}`)}><Icons.call size={18} color={color.blue600} /></IconButton>
-                <IconButton label={`${t("common.delete")} ${c.name}`} onPress={() => removeContact(c.id)}><Icons.delete size={18} color={color.muted} /></IconButton>
+                <IconButton label={`${t("common.call")} ${c.name}`} onPress={() => Linking.openURL(`tel:${c.phone.replace(/\s/g, "")}`)}><Icons.call size={18} color={color.secondary} /></IconButton>
+                <IconButton label={`${t("common.delete")} ${c.name}`} onPress={() => removeContact(c.id)}><Icons.delete size={18} color={color.textSecondary} /></IconButton>
               </View>
             </View>
           ))}
-          <View style={{ padding: space[4], gap: 10, borderTopWidth: contacts.length ? StyleSheet.hairlineWidth : 0, borderTopColor: color.line }}>
+          <View style={{ padding: space[4], gap: 10, borderTopWidth: contacts.length ? StyleSheet.hairlineWidth : 0, borderTopColor: color.border }}>
             <Field label={t("sos.contactName")} value={name} onChangeText={setName} autoComplete="name" />
             <Field label={t("sos.contactPhone")} value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" placeholder="+351 …" />
-            <Button label={t("sos.addContact")} variant="secondary" disabled={!canAdd} icon={<Icons.addContact size={18} color={color.navy900} />} onPress={() => { addContact({ name: name.trim(), phone: phone.trim() }); setName(""); setPhone(""); }} />
+            <Button label={t("sos.addContact")} variant="secondary" disabled={!canAdd} icon={<Icons.addContact size={18} color={color.textPrimary} />} onPress={() => { addContact({ name: name.trim(), phone: phone.trim() }); setName(""); setPhone(""); }} />
           </View>
         </Card>
 
@@ -109,8 +109,8 @@ export function SosScreen() {
         </Card>
 
         <Notice tone="neutral">
-          <Text variant="label" tone="inkSoft">{t("sos.limits")}</Text>
-          <Text variant="caption" tone="inkSoft" style={{ lineHeight: 17, marginTop: 2 }}>{t("sos.limitsBody")}</Text>
+          <Text variant="label" tone="textPrimary">{t("sos.limits")}</Text>
+          <Text variant="caption" tone="textPrimary" style={{ lineHeight: 17, marginTop: 2 }}>{t("sos.limitsBody")}</Text>
         </Notice>
       </Screen>
     </Page>

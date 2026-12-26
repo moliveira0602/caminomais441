@@ -4,19 +4,19 @@ import { WebView as RNWebView, type WebViewMessageEvent, type WebViewProps } fro
 
 // Os tipos de classe da WebView não resolvem com React 19 — tipagem explícita equivalente.
 const WebView = RNWebView as unknown as ComponentType<WebViewProps & { ref?: Ref<RNWebView> }>;
-import { MAP_JS, MAP_STYLE_URL, MAPLIBRE_CSS, MAPLIBRE_JS } from "./map-script";
+import { MAP_COLORS, MAP_JS, MAP_STYLE_URL, MAPLIBRE_CSS, MAPLIBRE_JS } from "./map-script";
 import type { CaminoMapProps } from "./types";
 
 /** iOS/Android (incl. Expo Go): MapLibre GL JS dentro de uma WebView. */
 export function CaminoMap(props: CaminoMapProps) {
   const ref = useRef<RNWebView>(null);
   const ready = useRef(false);
-  const { stages, towns, currentStage, completed, track, pois, user, bottomPadding, fitKey, onPoi, onTown, onReady, onError } = props;
+  const { stages, towns, currentStage, completed, track, pois, user, bottomPadding, fitKey, locateKey, follow, directions, directionsFitKey, onUserPan, onPoi, onTown, onReady, onError } = props;
 
   const html = useMemo(() => {
-    const init = { styleUrl: MAP_STYLE_URL, stages, towns, currentStage, completed, track, pois, user, bottomPadding };
+    const init = { styleUrl: MAP_STYLE_URL, stages, towns, currentStage, completed, track, pois, user, dir: directions ?? null, bottomPadding };
     return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="stylesheet" href="${MAPLIBRE_CSS}"><style>html,body,#map{margin:0;height:100%;background:#E9EEF2;font-family:-apple-system,system-ui,sans-serif}.maplibregl-ctrl-attrib{font-size:10px}</style></head>
+<link rel="stylesheet" href="${MAPLIBRE_CSS}"><style>html,body,#map{margin:0;height:100%;background:${MAP_COLORS.canvas};font-family:-apple-system,system-ui,sans-serif}.maplibregl-ctrl-attrib{font-size:10px}</style></head>
 <body><div id="map"></div><script src="${MAPLIBRE_JS}"></script><script>
 function emit(m){ window.ReactNativeWebView.postMessage(JSON.stringify(m)); }
 window.onerror = function(msg){ emit({ type: 'error', message: String(msg) }); };
@@ -36,12 +36,16 @@ else window.CaminoMap.init('map', window.maplibregl, ${JSON.stringify(init)}, em
     if (ready.current) send({ type: "data", data: { currentStage, completed, track, pois }, fit: false });
   }, [currentStage, completed, track, pois]);
   useEffect(() => { if (ready.current) send({ type: "data", data: {}, fit: true }); }, [fitKey, currentStage]);
-  useEffect(() => { if (ready.current && user) send({ type: "user", user, center: false }); }, [user]);
+  useEffect(() => { if (ready.current) send({ type: "directions", dir: directions ?? null, fit: false }); }, [directions]);
+  useEffect(() => { if (ready.current && directionsFitKey) send({ type: "fit", bottomPadding: props.bottomPadding }); }, [directionsFitKey]);
+  useEffect(() => { if (ready.current && user) send({ type: "user", user, center: !!follow }); }, [user]);
+  useEffect(() => { if (ready.current && user && locateKey) send({ type: "user", user, center: true }); }, [locateKey]);
 
   const onMessage = (e: WebViewMessageEvent) => {
     try {
       const m = JSON.parse(e.nativeEvent.data);
       if (m.type === "ready") { ready.current = true; onReady?.(); }
+      if (m.type === "pan") onUserPan?.();
       if (m.type === "poi") onPoi?.(m.id);
       if (m.type === "town") onTown?.(m.id);
       if (m.type === "error") onError?.(m.message);
@@ -60,7 +64,7 @@ else window.CaminoMap.init('map', window.maplibregl, ${JSON.stringify(init)}, em
         cacheEnabled
         cacheMode="LOAD_CACHE_ELSE_NETWORK"
         setSupportMultipleWindows={false}
-        style={{ backgroundColor: "#E9EEF2" }}
+        style={{ backgroundColor: MAP_COLORS.canvas }}
         onError={() => onError?.("webview")}
         accessibilityLabel="Mapa"
       />

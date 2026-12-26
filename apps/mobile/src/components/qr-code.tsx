@@ -1,9 +1,10 @@
 import { useMemo } from "react";
 import Svg, { Path, Rect } from "react-native-svg";
 import QRCode from "qrcode";
+import { color } from "@/theme";
 
 /** QR vetorial (sem imagem estática): gerado localmente a partir do texto. */
-export function QrCode({ value, size = 200, color = "#082747" }: { value: string; size?: number; color?: string }) {
+export function QrCode({ value, size = 200, ink = color.surfaceDark }: { value: string; size?: number; ink?: string }) {
   const { d, n } = useMemo(() => {
     const qr = QRCode.create(value, { errorCorrectionLevel: "M" });
     const count = qr.modules.size;
@@ -13,8 +14,8 @@ export function QrCode({ value, size = 200, color = "#082747" }: { value: string
   }, [value]);
   return (
     <Svg width={size} height={size} viewBox={`0 0 ${n} ${n}`}>
-      <Rect width={n} height={n} fill="#fff" />
-      <Path d={d} fill={color} />
+      <Rect width={n} height={n} fill={color.white} />
+      <Path d={d} fill={ink} />
     </Svg>
   );
 }

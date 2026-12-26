@@ -22,22 +22,22 @@ export function Card({ className, interactive, ...rest }: HTMLAttributes<HTMLDiv
 export function SectionTitle({ children, action, className }: { children: ReactNode; action?: ReactNode; className?: string }) {
   return (
     <div className={cn("mb-2.5 flex items-end justify-between gap-3", className)}>
-      <h2 className="text-h4 font-semibold text-navy-900">{children}</h2>
+      <h2 className="text-h4 font-semibold text-ink">{children}</h2>
       {action}
     </div>
   );
 }
 
 /* ───────────── Badge (estado de verificação, patrocínio, demo) ───────────── */
-export type BadgeTone = "neutral" | "blue" | "success" | "warning" | "danger" | "shell" | "demo";
+export type BadgeTone = "neutral" | "brand" | "success" | "warning" | "danger" | "shell" | "demo";
 const badgeTones: Record<BadgeTone, string> = {
-  neutral: "bg-[#eef1f5] text-ink-soft",
-  blue: "bg-blue-100 text-blue-700",
-  success: "bg-success-bg text-success",
-  warning: "bg-warning-bg text-warning",
-  danger: "bg-danger-bg text-danger",
-  shell: "bg-shell-100 text-[#7a5a00]",
-  demo: "bg-[#f3e8ff] text-[#6b21a8] ring-1 ring-[#d8b4fe]",
+  neutral: "bg-soft text-ink",
+  brand: "bg-soft text-green-strong",
+  success: "bg-success-bg text-success-ink",
+  warning: "bg-warning-bg text-warning-ink",
+  danger: "bg-danger-bg text-danger-ink",
+  shell: "bg-gold-soft text-gold-ink",
+  demo: "bg-demo-bg text-demo ring-1 ring-demo/30",
 };
 export function Badge({ tone = "neutral", children, className, icon }: { tone?: BadgeTone; children: ReactNode; className?: string; icon?: ReactNode }) {
   return (
@@ -65,7 +65,7 @@ export function Chips<T extends string>({
             onClick={() => onChange(o.value)}
             className={cn(
               "h-9 shrink-0 rounded-[9px] px-3.5 text-label font-semibold transition-colors",
-              active ? "bg-blue-600 text-white shadow-[0_2px_6px_rgb(6_74_166/0.25)]" : "border border-line bg-white text-navy-900 hover:bg-blue-50",
+              active ? "bg-green text-white shadow-[0_2px_6px_rgb(38_43_36/0.18)]" : "border border-line bg-white text-ink hover:bg-soft",
             )}
           >
             {o.label}
@@ -81,7 +81,7 @@ export function Tabs<T extends string>({
   tabs, value, onChange, label,
 }: { tabs: { value: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
   return (
-    <div role="tablist" aria-label={label} className="flex rounded-[10px] bg-[#eef1f5] p-1">
+    <div role="tablist" aria-label={label} className="flex rounded-[10px] bg-soft p-1">
       {tabs.map((t) => {
         const active = t.value === value;
         return (
@@ -93,11 +93,11 @@ export function Tabs<T extends string>({
             onClick={() => onChange(t.value)}
             className={cn(
               "relative h-9 flex-1 rounded-[7px] text-label font-semibold transition-colors",
-              active ? "bg-white text-navy-900 shadow-card" : "text-muted hover:text-navy-900",
+              active ? "bg-white text-ink shadow-card" : "text-muted hover:text-ink",
             )}
           >
             {t.label}
-            {active ? <span className="absolute inset-x-5 -bottom-[2px] h-[2px] rounded-full bg-blue-600" aria-hidden /> : null}
+            {active ? <span className="absolute inset-x-5 -bottom-[2px] h-[2px] rounded-full bg-green" aria-hidden /> : null}
           </button>
         );
       })}
@@ -106,11 +106,11 @@ export function Tabs<T extends string>({
 }
 
 /* ───────────── Progress ───────────── */
-export function ProgressBar({ value, label, tone = "shell", className }: { value: number; label: string; tone?: "shell" | "blue" | "success"; className?: string }) {
+export function ProgressBar({ value, label, tone = "shell", className }: { value: number; label: string; tone?: "shell" | "brand" | "success"; className?: string }) {
   const v = Math.max(0, Math.min(100, value));
-  const fill = { shell: "bg-shell-500", blue: "bg-blue-600", success: "bg-success" }[tone];
+  const fill = { shell: "bg-gold", brand: "bg-green", success: "bg-success" }[tone];
   return (
-    <div role="progressbar" aria-label={label} aria-valuenow={Math.round(v)} aria-valuemin={0} aria-valuemax={100} className={cn("h-2 overflow-hidden rounded-full bg-[#e6ebf2]", className)}>
+    <div role="progressbar" aria-label={label} aria-valuenow={Math.round(v)} aria-valuemin={0} aria-valuemax={100} className={cn("h-2 overflow-hidden rounded-full bg-track", className)}>
       <div className={cn("h-full rounded-full transition-[width] duration-700 ease-out-quart", fill)} style={{ width: `${v}%` }} />
     </div>
   );
@@ -120,7 +120,7 @@ export function ProgressBar({ value, label, tone = "shell", className }: { value
 export function Stat({ value, label, className, emphasis }: { value: ReactNode; label: string; className?: string; emphasis?: boolean }) {
   return (
     <div className={cn("min-w-0", className)}>
-      <div className={cn("tabular font-bold tracking-[-0.02em] text-navy-900", emphasis ? "text-[22px]" : "text-[18px]")}>{value}</div>
+      <div className={cn("tabular font-bold tracking-[-0.02em] text-ink", emphasis ? "text-[22px]" : "text-[18px]")}>{value}</div>
       <div className="text-caption text-muted">{label}</div>
     </div>
   );
@@ -130,13 +130,13 @@ export function Stat({ value, label, className, emphasis }: { value: ReactNode; 
 function Field({ label, hint, error, id, children }: { label?: string; hint?: string; error?: string; id: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      {label ? <label htmlFor={id} className="text-label font-semibold text-navy-900">{label}</label> : null}
+      {label ? <label htmlFor={id} className="text-label font-semibold text-ink">{label}</label> : null}
       {children}
-      {error ? <p id={`${id}-err`} className="text-caption font-medium text-danger">{error}</p> : hint ? <p id={`${id}-hint`} className="text-caption text-muted">{hint}</p> : null}
+      {error ? <p id={`${id}-err`} className="text-caption font-medium text-danger-ink">{error}</p> : hint ? <p id={`${id}-hint`} className="text-caption text-muted">{hint}</p> : null}
     </div>
   );
 }
-const fieldCls = "h-12 w-full rounded-[10px] border border-line-strong bg-white px-3.5 text-[16px] text-ink placeholder:text-neutral-400 transition-colors focus:border-blue-600 focus:outline-none focus:ring-3 focus:ring-blue-600/15 aria-[invalid=true]:border-danger";
+const fieldCls = "h-12 w-full rounded-[10px] border border-line-strong bg-white px-3.5 text-[16px] text-ink placeholder:text-placeholder transition-colors focus:border-green focus:outline-none focus:ring-3 focus:ring-green/15 aria-[invalid=true]:border-danger";
 
 export function Input({ label, hint, error, className, ...rest }: InputHTMLAttributes<HTMLInputElement> & { label?: string; hint?: string; error?: string }) {
   const id = useId();
@@ -178,7 +178,7 @@ export function SearchBar({ value, onChange, placeholder, label }: { value: stri
         className={cn(fieldCls, "h-11 pl-10 pr-10")}
       />
       {value ? (
-        <button type="button" onClick={() => onChange("")} aria-label="×" className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-navy-900/5">
+        <button type="button" onClick={() => onChange("")} aria-label="×" className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-forest/5">
           <Icons.close className="size-4" aria-hidden />
         </button>
       ) : null}
@@ -190,8 +190,8 @@ export function SearchBar({ value, onChange, placeholder, label }: { value: stri
 export function EmptyState({ icon, title, body, action, className }: { icon?: ReactNode; title: string; body?: ReactNode; action?: ReactNode; className?: string }) {
   return (
     <div className={cn("flex flex-col items-center px-6 py-10 text-center", className)}>
-      <div className="mb-3 grid size-12 place-items-center rounded-full bg-blue-50 text-blue-600">{icon ?? <Icons.empty className="size-5" aria-hidden />}</div>
-      <p className="text-h4 font-semibold text-navy-900">{title}</p>
+      <div className="mb-3 grid size-12 place-items-center rounded-full bg-soft text-green">{icon ?? <Icons.empty className="size-5" aria-hidden />}</div>
+      <p className="text-h4 font-semibold text-ink">{title}</p>
       {body ? <div className="mt-1 max-w-[34ch] text-body text-muted">{body}</div> : null}
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
@@ -200,22 +200,22 @@ export function EmptyState({ icon, title, body, action, className }: { icon?: Re
 export function ErrorState({ title, body, action }: { title: string; body?: ReactNode; action?: ReactNode }) {
   return (
     <div role="alert" className="flex gap-3 rounded-lg border border-danger/20 bg-danger-bg p-4">
-      <Icons.warning className="mt-0.5 size-5 shrink-0 text-danger" aria-hidden />
+      <Icons.warning className="mt-0.5 size-5 shrink-0 text-danger-ink" aria-hidden />
       <div className="min-w-0">
-        <p className="font-semibold text-danger">{title}</p>
-        {body ? <div className="mt-0.5 text-label text-ink-soft">{body}</div> : null}
+        <p className="font-semibold text-danger-ink">{title}</p>
+        {body ? <div className="mt-0.5 text-label text-ink">{body}</div> : null}
         {action ? <div className="mt-3">{action}</div> : null}
       </div>
     </div>
   );
 }
-export function Notice({ tone = "blue", icon, children, className }: { tone?: "blue" | "warning" | "neutral" | "success"; icon?: ReactNode; children: ReactNode; className?: string }) {
-  const tones = { blue: "bg-blue-50 text-ink-soft border-blue-100", warning: "bg-warning-bg text-ink-soft border-warning/20", neutral: "bg-[#f1f4f8] text-ink-soft border-line", success: "bg-success-bg text-ink-soft border-success/20" };
+export function Notice({ tone = "brand", icon, children, className }: { tone?: "brand" | "warning" | "neutral" | "success"; icon?: ReactNode; children: ReactNode; className?: string }) {
+  const tones = { brand: "bg-soft text-ink border-soft", warning: "bg-warning-bg text-ink border-warning/20", neutral: "bg-sunken text-ink border-line", success: "bg-success-bg text-ink border-success/20" };
   return <div className={cn("flex gap-2.5 rounded-md border p-3 text-label", tones[tone], className)}>{icon}<div className="min-w-0">{children}</div></div>;
 }
 export function OfflineBadge({ label }: { label: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-navy-900 px-2.5 py-1 text-caption font-semibold text-white">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-forest px-2.5 py-1 text-caption font-semibold text-white">
       <Icons.offline className="size-3.5" aria-hidden /> {label}
     </span>
   );
@@ -239,14 +239,14 @@ export function Dialog({ open, onClose, title, children, footer }: { open: boole
       onClose={onClose}
       onClick={(e) => { if (e.target === ref.current) onClose(); }}
       aria-labelledby="dlg-title"
-      className="m-auto w-[min(92vw,440px)] rounded-xl bg-white p-0 text-ink shadow-raised backdrop:bg-navy-950/45"
+      className="m-auto w-[min(92vw,440px)] rounded-xl bg-white p-0 text-ink shadow-raised backdrop:bg-forest/45"
     >
       <div className="p-5">
         <div className="mb-3 flex items-start justify-between gap-3">
-          <h2 id="dlg-title" className="text-h3 font-semibold text-navy-900">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Fechar" className="-m-2 grid size-10 place-items-center rounded-full text-muted hover:bg-navy-900/5"><Icons.close className="size-5" aria-hidden /></button>
+          <h2 id="dlg-title" className="text-h3 font-semibold text-ink">{title}</h2>
+          <button type="button" onClick={onClose} aria-label="Fechar" className="-m-2 grid size-10 place-items-center rounded-full text-muted hover:bg-forest/5"><Icons.close className="size-5" aria-hidden /></button>
         </div>
-        <div className="text-body text-ink-soft">{children}</div>
+        <div className="text-body text-ink">{children}</div>
         {footer ? <div className="mt-5 flex flex-wrap justify-end gap-2">{footer}</div> : null}
       </div>
     </dialog>

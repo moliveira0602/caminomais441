@@ -56,7 +56,7 @@ export function SiteHeader({ appUrl }: { appUrl: string | null }) {
     <motion.header
       animate={{ y: hidden ? "-100%" : "0%" }}
       transition={{ duration: 0.35, ease: EASE_OUT }}
-      className="fixed inset-x-0 top-0 z-40 bg-navy-950/95 shadow-[0_1px_0_rgb(255_255_255/0.06)] backdrop-blur"
+      className="fixed inset-x-0 top-0 z-40 bg-forest/95 shadow-[0_1px_0_rgb(255_255_255/0.06)] backdrop-blur"
     >
       <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-6 px-5 lg:h-20 lg:px-8">
         <a href="#topo" aria-label="Camino+ — início"><Logo inverse boxed /></a>
@@ -64,15 +64,15 @@ export function SiteHeader({ appUrl }: { appUrl: string | null }) {
           <ul className="flex items-center gap-8 text-[15px] font-medium text-white/85">
             {NAV.map((n) => (
               <li key={n.href} className="relative">
-                <a className={`py-2 transition-colors hover:text-shell-500 ${active === n.href ? "text-white" : ""}`} aria-current={active === n.href ? "location" : undefined} href={n.href}>{n.label}</a>
-                {active === n.href ? <motion.span layoutId="nav-active" className="absolute inset-x-0 -bottom-2 h-0.5 rounded-full bg-shell-500" transition={{ type: "spring", stiffness: 500, damping: 40 }} /> : null}
+                <a className={`py-2 transition-colors hover:text-gold ${active === n.href ? "text-white" : ""}`} aria-current={active === n.href ? "location" : undefined} href={n.href}>{n.label}</a>
+                {active === n.href ? <motion.span layoutId="nav-active" className="absolute inset-x-0 -bottom-2 h-0.5 rounded-full bg-gold" transition={{ type: "spring", stiffness: 500, damping: 40 }} /> : null}
               </li>
             ))}
           </ul>
         </nav>
         <div className="flex items-center gap-3">
           <a href={openHref} className="hidden h-11 items-center rounded-full border border-white/70 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-white/10 md:inline-flex">Abrir a app</a>
-          <a href="#instalar" className="hidden h-11 items-center rounded-full bg-shell-500 px-5 text-[15px] font-semibold text-navy-950 transition-colors hover:bg-shell-600 sm:inline-flex">Instalar grátis</a>
+          <a href="#instalar" className="hidden h-11 items-center rounded-full bg-gold px-5 text-[15px] font-semibold text-ink transition-colors hover:bg-gold-hover sm:inline-flex">Instalar grátis</a>
           <button type="button" className="inline-grid size-11 place-items-center rounded-full text-white lg:hidden" aria-expanded={open} aria-controls="menu-movel" aria-label={open ? "Fechar menu" : "Abrir menu"} onClick={() => setOpen((v) => !v)}>
             {open ? <Icons.close className="size-6" /> : <Icons.menu className="size-6" />}
           </button>
@@ -86,7 +86,7 @@ export function SiteHeader({ appUrl }: { appUrl: string | null }) {
           </motion.ul>
           <div className="grid gap-3 pb-6">
             <a href={openHref} onClick={() => setOpen(false)} className="flex h-12 items-center justify-center rounded-full border border-white/70 font-semibold text-white">Abrir a app</a>
-            <a href="#instalar" onClick={() => setOpen(false)} className="flex h-12 items-center justify-center rounded-full bg-shell-500 font-semibold text-navy-950">Instalar grátis</a>
+            <a href="#instalar" onClick={() => setOpen(false)} className="flex h-12 items-center justify-center rounded-full bg-gold font-semibold text-ink">Instalar grátis</a>
           </div>
         </motion.nav>
       ) : null}

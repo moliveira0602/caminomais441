@@ -1,12 +1,13 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icons } from "@/components/icon";
 import { difficulty, estimateMinutes, formatDuration, formatKm, pois as allPois, route, OFF_ROUTE_THRESHOLD_M, type LngLat, type PoiCategory } from "@camino/data";
 import { AppHeader } from "@/components/layout";
+import { GpsNotice } from "@/components/gps-notice";
 import { CaminoMap } from "@/components/map/caminho-map";
-import { POI_COLORS } from "@/components/map/map-script";
+import { MAP_COLORS, POI_COLORS } from "@/components/map/map-script";
 import { ElevationChart } from "@/components/elevation-chart";
 import { Badge, Button, IconButton, Notice, Text } from "@/components/ui";
 import { useT } from "@/i18n";
@@ -14,7 +15,7 @@ import { useJourney } from "@/hooks/use-journey";
 import { useLocation } from "@/hooks/use-location";
 import { usePilgrim } from "@/store/pilgrim";
 import { prefetchStage } from "@/utils/offline";
-import { color, radius, shadow, space, TAB_BAR_HEIGHT } from "@/theme";
+import { alpha, color, radius, shadow, space, TAB_BAR_HEIGHT } from "@/theme";
 
 const LAYERS: { key: PoiCategory; label: string }[] = [
   { key: "accommodation", label: "map.layerLodging" },
@@ -40,11 +41,24 @@ export function MapScreen() {
   const [expanded, setExpanded] = useState(true);
   const [showLegend, setShowLegend] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
-  const [fitKey, setFitKey] = useState(0);
+  const fitKey = 0;
   const [downloading, setDownloading] = useState<number | null>(null);
+  const [locateKey, setLocateKey] = useState(0);
+  const [follow, setFollow] = useState(false);
+  const [focused, setFocused] = useState(true);
+  useFocusEffect(useCallback(() => { setFocused(true); return () => setFocused(false); }, []));
 
   const walking = journey.status === "walking";
-  const loc = useLocation({ watch: walking || journey.status === "resting", track: walking });
+  // Enquanto caminha (ou descansa) o LocationTracker global já segue o GPS; fora disso, só acompanha a posição com o mapa à vista.
+  const tracked = walking || journey.status === "resting";
+  const loc = useLocation({ watch: focused && !tracked });
+  const { permission, request: requestLoc, last: lastLoc } = loc;
+  // Mostra a bolinha azul logo ao abrir o mapa, se a permissão já foi dada.
+  useEffect(() => {
+    if (focused && permission === "granted" && (!lastLoc || Date.now() - lastLoc.at > 120000)) void requestLoc();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focused, permission]);
+  useEffect(() => { if (!walking) setFollow(false); }, [walking]);
   const stage = route.stages.find((s) => s.number === viewStage) ?? route.stages[0];
   const isCurrent = stage.number === journey.currentStage;
   const minutes = estimateMinutes(stage.distanceKm, stage.ascentM, pace);
@@ -56,7 +70,7 @@ export function MapScreen() {
   );
   const completedNums = useMemo(() => journey.completed.map((c) => c.stage), [journey.completed]);
   const track = useMemo<LngLat[]>(() => (isCurrent ? journey.track.map((p) => [p[0], p[1]] as LngLat) : []), [journey.track, isCurrent]);
-  const user = loc.last ? { lon: loc.last.lon, lat: loc.last.lat } : null;
+  const user = loc.last ? { lon: loc.last.lon, lat: loc.last.lat, accuracy: loc.last.accuracy } : null;
   const offRoute = isCurrent && walking && j.offRouteM != null && j.offRouteM > OFF_ROUTE_THRESHOLD_M ? j.offRouteM : null;
 
   const toggleLayer = (k: PoiCategory) => setLayers((ls) => (ls.includes(k) ? ls.filter((x) => x !== k) : [...ls, k]));
@@ -65,7 +79,15 @@ export function MapScreen() {
     if (!isCurrent) startStage(stage.number);
     else if (journey.status === "resting") resumeStage();
     else if (journey.status !== "walking") startStage(stage.number);
-    await loc.request();
+    const p = await loc.request();
+    if (p) { setFollow(true); setLocateKey((k) => k + 1); }
+  };
+
+  const locate = async () => {
+    const p = await loc.request();
+    if (!p) return;
+    setLocateKey((k) => k + 1);
+    if (walking) setFollow(true);
   };
 
   const confirmFinish = () => {
@@ -85,13 +107,13 @@ export function MapScreen() {
   const sheetBottom = TAB_BAR_HEIGHT + Math.max(insets.bottom, 6) + 8;
 
   return (
-    <View style={{ flex: 1, backgroundColor: color.canvas }}>
+    <View style={{ flex: 1, backgroundColor: color.background }}>
       <AppHeader
         title={t("map.title")}
         back={false}
         right={
           <IconButton label={t("map.layers")} tone="inverse" onPress={() => setShowLegend((v) => !v)}>
-            <Icons.layers size={20} color="#fff" />
+            <Icons.layers size={20} color={color.white} />
           </IconButton>
         }
       />
@@ -106,6 +128,9 @@ export function MapScreen() {
           user={user}
           bottomPadding={expanded ? 330 : 150}
           fitKey={fitKey}
+          locateKey={locateKey}
+          follow={follow}
+          onUserPan={() => setFollow(false)}
           onPoi={(id) => router.push(`/poi/${id}`)}
           onTown={(id) => { const n = route.stages.find((s) => s.to === id)?.number; if (n) setViewStage(n); }}
           onReady={() => setMapError(null)}
@@ -117,9 +142,9 @@ export function MapScreen() {
           {LAYERS.map((l) => {
             const on = layers.includes(l.key);
             return (
-              <Pressable key={l.key} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => toggleLayer(l.key)} style={[styles.layerChip, on && { backgroundColor: color.navy900, borderColor: color.navy900 }]}>
-                <View style={[styles.layerDot, { backgroundColor: POI_COLORS[l.key] }, on && { borderColor: "#fff" }]} />
-                <Text variant="label" style={{ color: on ? "#fff" : color.navy900, fontSize: 12.5 }}>{t(l.label)}</Text>
+              <Pressable key={l.key} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => toggleLayer(l.key)} style={[styles.layerChip, on && { backgroundColor: color.surfaceDark, borderColor: color.surfaceDark }]}>
+                <View style={[styles.layerDot, { backgroundColor: POI_COLORS[l.key] }, on && { borderColor: color.white }]} />
+                <Text variant="label" style={{ color: on ? color.white : color.textPrimary, fontSize: 12.5 }}>{t(l.label)}</Text>
               </Pressable>
             );
           })}
@@ -127,17 +152,21 @@ export function MapScreen() {
 
         {showLegend ? (
           <View style={styles.legend}>
-            <Legend swatch={<View style={[styles.lineSwatch, { backgroundColor: color.blue600, height: 5 }]} />} label={t("map.legendOfficial")} />
-            <Legend swatch={<View style={[styles.lineSwatch, { backgroundColor: color.shell500 }]} />} label={t("map.legendDone")} />
+            <Legend swatch={<View style={[styles.lineSwatch, { backgroundColor: MAP_COLORS.current, height: 5 }]} />} label={t("map.legendOfficial")} />
+            <Legend swatch={<View style={[styles.lineSwatch, { backgroundColor: color.primary }]} />} label={t("map.legendDone")} />
             <Legend swatch={<View style={styles.youDot} />} label={t("map.legendYou")} />
-            <Legend swatch={<View style={[styles.lineSwatch, { backgroundColor: "#5B8FD6" }]} />} label={t("map.legendAlt")} />
-            <Text variant="caption" tone="muted" style={{ marginTop: 6 }}>{t("stage.routeSource")}</Text>
-            <Text variant="caption" tone="muted" style={{ marginTop: 4 }}>{t("map.gpsNote")}</Text>
+            <Legend swatch={<View style={[styles.lineSwatch, { backgroundColor: MAP_COLORS.route }]} />} label={t("map.legendAlt")} />
+            <Text variant="caption" tone="textSecondary" style={{ marginTop: 6 }}>{t("stage.routeSource")}</Text>
+            <Text variant="caption" tone="textSecondary" style={{ marginTop: 4 }}>{t("map.gpsNote")}</Text>
           </View>
         ) : null}
 
         {mapError ? (
           <View style={styles.mapErr}><Notice tone="warning">{t("map.mapUnavailable")}</Notice></View>
+        ) : null}
+
+        {loc.issue ? (
+          <View style={styles.mapErr}><GpsNotice issue={loc.issue} onRetry={locate} /></View>
         ) : null}
 
         {offRoute ? (
@@ -146,8 +175,8 @@ export function MapScreen() {
           </View>
         ) : null}
 
-        <IconButton label={t("map.myLocation")} tone="surface" style={[styles.locate, { bottom: sheetBottom + (expanded ? 318 : 132) }]} onPress={async () => { await loc.request(); setFitKey((k) => k + 1); }}>
-          <Icons.locate size={20} color={color.blue600} />
+        <IconButton label={follow ? t("gps.following") : t("map.myLocation")} tone="surface" style={[styles.locate, { bottom: sheetBottom + (expanded ? 318 : 132) }, follow && { backgroundColor: color.secondary }]} onPress={locate}>
+          <Icons.locate size={20} color={follow ? color.white : color.secondary} />
         </IconButton>
 
         {/* Bottom sheet da etapa (fiel ao ecrã 2) */}
@@ -156,14 +185,14 @@ export function MapScreen() {
             <View style={styles.grabBar} />
           </Pressable>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-            <IconButton label="←" onPress={() => setViewStage((n) => Math.max(1, n - 1))}><Icons.chevronLeft size={20} color={stage.number > 1 ? color.navy900 : color.lineStrong} /></IconButton>
+            <IconButton label="←" onPress={() => setViewStage((n) => Math.max(1, n - 1))}><Icons.chevronLeft size={20} color={stage.number > 1 ? color.textPrimary : color.borderStrong} /></IconButton>
             <View style={{ flex: 1 }}>
-              <Text variant="h5" tone="navy900" numberOfLines={1}>{t("stage.title", { n: stage.number, from: stage.fromName, to: stage.toName })}</Text>
-              <Text variant="caption" tone="muted" numberOfLines={1}>
+              <Text variant="h5" tone="textPrimary" numberOfLines={1}>{t("stage.title", { n: stage.number, from: stage.fromName, to: stage.toName })}</Text>
+              <Text variant="caption" tone="textSecondary" numberOfLines={1}>
                 {formatKm(stage.distanceKm, intl)} · {formatDuration(minutes)} · {t("stage.difficulty")}: {t(`stage.${diff}`)}
               </Text>
             </View>
-            <IconButton label="→" onPress={() => setViewStage((n) => Math.min(route.stages.length, n + 1))}><Icons.chevronRight size={20} color={stage.number < route.stages.length ? color.navy900 : color.lineStrong} /></IconButton>
+            <IconButton label="→" onPress={() => setViewStage((n) => Math.min(route.stages.length, n + 1))}><Icons.chevronRight size={20} color={stage.number < route.stages.length ? color.textPrimary : color.borderStrong} /></IconButton>
           </View>
 
           {expanded ? (
@@ -172,15 +201,24 @@ export function MapScreen() {
                 {stage.profile.length ? (
                   <ElevationChart profile={stage.profile} label={t("stage.elevation")} progressM={isCurrent ? j.doneInStageKm * 1000 : null} height={86} />
                 ) : (
-                  <Text variant="caption" tone="muted">{t("stage.elevationUnavailable")}</Text>
+                  <Text variant="caption" tone="textSecondary">{t("stage.elevationUnavailable")}</Text>
                 )}
               </View>
-              <View style={{ flexDirection: "row", gap: 18, marginTop: 6, alignItems: "center" }}>
-                <View style={styles.metric}><Icons.ascent size={16} color={color.navy900} /><Text variant="label" tone="navy900">{stage.ascentM ?? "—"} m</Text></View>
-                <View style={styles.metric}><Icons.descent size={16} color={color.navy900} /><Text variant="label" tone="navy900">{stage.descentM ?? "—"} m</Text></View>
-                <View style={{ flex: 1 }} />
+              <View style={{ flexDirection: "row", columnGap: 14, rowGap: 6, marginTop: 6, alignItems: "center", flexWrap: "wrap" }}>
+                <View style={styles.metric}><Icons.ascent size={16} color={color.textPrimary} /><Text variant="label" tone="textPrimary">{stage.ascentM ?? "—"} m</Text></View>
+                <View style={styles.metric}><Icons.descent size={16} color={color.textPrimary} /><Text variant="label" tone="textPrimary">{stage.descentM ?? "—"} m</Text></View>
+                <View style={{ flexGrow: 1 }} />
                 {offlineStages.includes(stage.number) ? <Badge label={t("stage.downloaded")} tone="success" /> : null}
-                {isCurrent && walking ? <Badge label={t("map.tracking")} tone="blue" /> : null}
+                {loc.last && Date.now() - loc.last.at < 10 * 60 * 1000 ? (() => {
+                  const weak = !!loc.last.accuracy && loc.last.accuracy > 60;
+                  return (
+                    <View style={[styles.gpsPill, weak && { backgroundColor: color.warningBg }]}>
+                      <View style={[styles.gpsDot, { backgroundColor: weak ? color.warning : color.success }]} />
+                      <Text variant="micro" style={{ color: weak ? color.warningText : color.textPrimary }}>{weak ? t("gps.weak") : t("gps.accuracy", { m: Math.round(loc.last.accuracy ?? 0) })}</Text>
+                    </View>
+                  );
+                })() : null}
+                {isCurrent && walking ? <Badge label={t("map.tracking")} tone="brand" /> : null}
               </View>
             </>
           ) : null}
@@ -188,28 +226,27 @@ export function MapScreen() {
           <View style={{ flexDirection: "row", gap: 8, marginTop: 12 }}>
             {isCurrent && walking ? (
               <>
-                <Button label={t("stage.pause")} variant="secondary" icon={<Icons.pause size={18} color={color.blue700} />} onPress={pauseStage} style={{ flex: 1 }} />
-                <Button label={t("stage.finish")} icon={<Icons.finish size={18} color="#fff" />} onPress={confirmFinish} style={{ flex: 1.3 }} />
+                <Button label={t("stage.pause")} variant="secondary" icon={<Icons.pause size={18} color={color.secondaryStrong} />} onPress={pauseStage} style={{ flexGrow: 1, flexShrink: 1, flexBasis: "auto", paddingHorizontal: 12 }} />
+                <Button label={t("stage.finish")} icon={<Icons.finish size={18} color={color.primaryForeground} />} onPress={confirmFinish} style={{ flexGrow: 1, flexShrink: 1, flexBasis: "auto", paddingHorizontal: 12 }} />
               </>
             ) : isCurrent && journey.status === "resting" ? (
               <>
-                <Button label={t("stage.resume")} icon={<Icons.play size={18} color="#fff" />} onPress={navigate} style={{ flex: 1.3 }} />
+                <Button label={t("stage.resume")} icon={<Icons.play size={18} color={color.primaryForeground} />} onPress={navigate} style={{ flex: 1.3 }} />
                 <Button label={t("stage.finish")} variant="secondary" onPress={confirmFinish} style={{ flex: 1 }} />
               </>
             ) : completedNums.includes(stage.number) ? (
-              <View style={[styles.metric, { flex: 1, justifyContent: "center", height: 46 }]}><Icons.done size={18} color={color.success} /><Text variant="h6" tone="success">{t("common.done")}</Text></View>
+              <View style={[styles.metric, { flex: 1, justifyContent: "center", height: 46 }]}><Icons.done size={18} color={color.success} /><Text variant="h6" tone="successText">{t("common.done")}</Text></View>
             ) : (
-              <Button label={t("stage.navigate")} icon={<Icons.navigate size={18} color="#fff" />} onPress={navigate} style={{ flex: 1 }} block />
+              <Button label={t("stage.navigate")} icon={<Icons.navigate size={18} color={color.primaryForeground} />} onPress={navigate} style={{ flex: 1 }} block />
             )}
             {!offlineStages.includes(stage.number) ? (
               <IconButton label={downloading != null ? t("stage.downloading", { pct: downloading }) : t("stage.download")} tone="surface" onPress={download}>
-                <Icons.downloadOffline size={20} color={color.blue600} />
+                <Icons.downloadOffline size={20} color={color.secondary} />
               </IconButton>
             ) : null}
           </View>
-          {loc.permission === "denied" ? <Text variant="caption" tone="danger" style={{ marginTop: 8 }}>{t("map.locationDenied")}</Text> : null}
           <Pressable onPress={() => setExpanded((e) => !e)} style={styles.expandHint} accessibilityElementsHidden>
-            {expanded ? <Icons.chevronDown size={14} color={color.neutral400} /> : <Icons.chevronUp size={14} color={color.neutral400} />}
+            {expanded ? <Icons.chevronDown size={14} color={color.textPlaceholder} /> : <Icons.chevronUp size={14} color={color.textPlaceholder} />}
           </Pressable>
         </View>
       </View>
@@ -218,22 +255,24 @@ export function MapScreen() {
 }
 
 function Legend({ swatch, label }: { swatch: React.ReactNode; label: string }) {
-  return <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 3 }}>{swatch}<Text variant="caption" tone="inkSoft">{label}</Text></View>;
+  return <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 3 }}>{swatch}<Text variant="caption" tone="textPrimary">{label}</Text></View>;
 }
 
 const styles = StyleSheet.create({
   layerBar: { position: "absolute", top: 10, left: 0, right: 0, flexGrow: 0 },
-  layerChip: { flexDirection: "row", alignItems: "center", gap: 6, height: 34, paddingHorizontal: 11, borderRadius: 17, backgroundColor: "rgba(255,255,255,0.96)", borderWidth: 1, borderColor: color.line, ...shadow.card },
+  layerChip: { flexDirection: "row", alignItems: "center", gap: 6, height: 34, paddingHorizontal: 11, borderRadius: 17, backgroundColor: alpha(color.white, 0.96), borderWidth: 1, borderColor: color.border, ...shadow.card },
   layerDot: { width: 10, height: 10, borderRadius: 5, borderWidth: 1.5, borderColor: "transparent" },
-  legend: { position: "absolute", top: 54, right: 10, left: 10, maxWidth: 360, alignSelf: "flex-end", backgroundColor: "#fff", borderRadius: radius.md, padding: 12, ...shadow.raised },
+  legend: { position: "absolute", top: 54, right: 10, left: 10, maxWidth: 360, alignSelf: "flex-end", backgroundColor: color.white, borderRadius: radius.md, padding: 12, ...shadow.raised },
   lineSwatch: { width: 26, height: 4, borderRadius: 2 },
-  youDot: { width: 14, height: 14, borderRadius: 7, backgroundColor: color.blue600, borderWidth: 2.5, borderColor: "#fff", marginHorizontal: 6, ...shadow.card },
+  youDot: { width: 16, height: 16, borderRadius: 8, backgroundColor: MAP_COLORS.user, borderWidth: 3, borderColor: color.primary, marginHorizontal: 6, ...shadow.card },
   mapErr: { position: "absolute", top: 54, left: 12, right: 12 },
   offRoute: { position: "absolute", top: 54, left: 12, right: 12 },
   locate: { position: "absolute", right: 14 },
-  sheet: { position: "absolute", left: 10, right: 10, maxWidth: 620, alignSelf: "center", backgroundColor: "#fff", borderRadius: radius.xl, paddingHorizontal: 12, paddingBottom: 12, ...shadow.raised },
-  grabber: { alignItems: "center", paddingTop: 8, paddingBottom: 4 },
-  grabBar: { width: 38, height: 4, borderRadius: 2, backgroundColor: color.lineStrong },
+  gpsPill: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: color.surfaceMuted, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+  gpsDot: { width: 7, height: 7, borderRadius: 4 },
+  sheet: { position: "absolute", left: 10, right: 10, maxWidth: 620, alignSelf: "center", backgroundColor: color.white, borderRadius: radius.xl, paddingHorizontal: 12, paddingBottom: 12, ...shadow.raised },
+  grabber: { alignItems: "center", paddingTop: 8, paddingBottom: 14, marginBottom: -10, zIndex: 1 },
+  grabBar: { width: 38, height: 4, borderRadius: 2, backgroundColor: color.borderStrong },
   metric: { flexDirection: "row", alignItems: "center", gap: 4 },
   expandHint: { position: "absolute", top: 4, right: 12, padding: 4 },
 });

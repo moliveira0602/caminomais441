@@ -12,9 +12,9 @@ export function AccordionItem({ question, children }: { question: string; childr
   return (
     <div className="px-6 py-5">
       <h3>
-        <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)} className="flex w-full cursor-pointer items-center justify-between gap-4 text-left text-[16px] font-semibold text-navy-900">
+        <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)} className="flex w-full cursor-pointer items-center justify-between gap-4 text-left text-[16px] font-semibold text-ink">
           {question}
-          <motion.span animate={{ rotate: open ? 45 : 0, backgroundColor: open ? "var(--color-shell-500)" : "var(--color-canvas)" }} transition={{ type: "spring", stiffness: 500, damping: 30 }} className="grid size-8 shrink-0 place-items-center rounded-full text-blue-600" aria-hidden>
+          <motion.span animate={{ rotate: open ? 45 : 0, backgroundColor: open ? "var(--color-gold)" : "var(--color-canvas)" }} transition={{ type: "spring", stiffness: 500, damping: 30 }} className="grid size-8 shrink-0 place-items-center rounded-full text-green" aria-hidden>
             <Icons.add className="size-4" />
           </motion.span>
         </button>
@@ -22,7 +22,7 @@ export function AccordionItem({ question, children }: { question: string; childr
       <AnimatePresence initial={false}>
         {open ? (
           <motion.div id={id} key="a" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease: EASE_OUT }} className="overflow-hidden">
-            <div className="pt-3 text-[15px] leading-relaxed text-ink-soft">{children}</div>
+            <div className="pt-3 text-[15px] leading-relaxed text-ink">{children}</div>
           </motion.div>
         ) : null}
       </AnimatePresence>

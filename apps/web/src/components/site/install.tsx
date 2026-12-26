@@ -19,7 +19,7 @@ export function InstallPanel({ appUrl }: { appUrl: string | null }) {
   const platform = useSyncExternalStore(noop, detectPlatform, () => "desktop" as Platform);
   const [qr, setQr] = useState<string | null>(null);
   useEffect(() => {
-    if (appUrl) QRCode.toString(appUrl, { type: "svg", margin: 1, color: { dark: "#082747", light: "#ffffff" } }).then(setQr).catch(() => setQr(null));
+    if (appUrl) QRCode.toString(appUrl, { type: "svg", margin: 1, color: { dark: "#262B24", light: "#ffffff" } }).then(setQr).catch(() => setQr(null));
   }, [appUrl]);
 
   const steps = {
@@ -39,7 +39,7 @@ export function InstallPanel({ appUrl }: { appUrl: string | null }) {
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
       <div>
         {appUrl ? (
-          <a href={appUrl} className="inline-flex h-[54px] items-center gap-2 rounded-full bg-shell-500 px-7 text-[16px] font-bold text-navy-950 transition-colors hover:bg-shell-600">
+          <a href={appUrl} className="inline-flex h-[54px] items-center gap-2 rounded-full bg-gold px-7 text-[16px] font-bold text-ink transition-colors hover:bg-gold-hover">
             Abrir a app Camino+ <Icons.forward className="size-5" aria-hidden />
           </a>
         ) : (
@@ -47,14 +47,14 @@ export function InstallPanel({ appUrl }: { appUrl: string | null }) {
         )}
         <div className="mt-8 grid gap-6 sm:grid-cols-2">
           {(["ios", "android"] as const).map((p) => (
-            <div key={p} className={`rounded-lg border p-5 ${platform === p ? "border-shell-500/60 bg-white/10" : "border-white/10 bg-white/5"}`}>
+            <div key={p} className={`rounded-lg border p-5 ${platform === p ? "border-gold/60 bg-white/10" : "border-white/10 bg-white/5"}`}>
               <p className="flex items-center gap-2 font-semibold text-white">
                 {p === "ios" ? <Icons.apple className="size-5" /> : <Icons.device className="size-5" />} {p === "ios" ? "iPhone e iPad" : "Android"}
-                {platform === p ? <span className="rounded bg-shell-500 px-1.5 py-0.5 text-micro font-bold uppercase text-navy-950">O seu</span> : null}
+                {platform === p ? <span className="rounded bg-gold px-1.5 py-0.5 text-micro font-bold uppercase text-ink">O seu</span> : null}
               </p>
               <ol className="mt-4 space-y-3">
                 {steps[p].map((s, i) => (
-                  <li key={i} className="flex items-start gap-3 text-[14px] text-white/80"><span className="mt-0.5 text-shell-500">{s.icon}</span>{s.text}</li>
+                  <li key={i} className="flex items-start gap-3 text-[14px] text-white/80"><span className="mt-0.5 text-gold">{s.icon}</span>{s.text}</li>
                 ))}
               </ol>
             </div>

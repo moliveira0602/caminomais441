@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Verifica a biblioteca de ícones Camino+:
- *  1. cada nome semântico da app e do site aponta para o componente Phosphor definido em packages/data/src/icons.ts;
+ *  1. cada nome semântico da app e do site existe no registo de packages/data/src/icons.ts;
  *  2. nenhum ecrã importa a biblioteca de ícones diretamente (tudo passa pela biblioteca);
  *  3. todos os Icons.<nome> usados existem no registo.
  * Uso: node scripts/check-icons.mjs
@@ -13,23 +13,24 @@ const root = new URL("..", import.meta.url).pathname;
 const read = (p) => readFileSync(join(root, p), "utf8");
 
 const registry = Object.fromEntries(
-  [...read("packages/data/src/icons.ts").matchAll(/^\s+"?(\w+)"?:\s*"([A-Z]\w*)"/gm)].map((m) => [m[1], m[2]]),
+  [...read("packages/data/src/icons.ts").matchAll(/^\s+"?(\w+)"?:\s*"([A-Za-z]\w*)"/gm)].map((m) => [m[1], m[2]]),
 );
 const errors = [];
 
-const mobile = Object.fromEntries([...read("apps/mobile/src/components/icon.tsx").matchAll(/^\s+(\w+): withDefaults\((\w+)Icon\)/gm)].map((m) => [m[1], m[2]]));
-const webSrc = read("apps/web/src/components/brand/icons.tsx");
-const web = Object.fromEntries([...webSrc.matchAll(/^export const (\w+) = \/\*#__PURE__\*\/ withDefaults\((\w+)Icon\)/gm)].map((m) => [m[1], m[2]]));
-const del = webSrc.match(/const deleteIcon = \/\*#__PURE__\*\/ withDefaults\((\w+)Icon\)/);
-if (del) web.delete = del[1];
+const glyphs = Object.keys(
+  Object.fromEntries([...read("packages/data/src/icon-glyphs.ts").matchAll(/^ "(\w+)": \[/gm)].map((m) => [m[1], 1])),
+);
+const mobile = Object.fromEntries([...read("apps/mobile/src/components/icon.tsx").matchAll(/^\s+(\w+): make\("(\w+)"\)/gm)].map((m) => [m[1], m[2]]));
+const web = Object.fromEntries([...read("apps/web/src/components/brand/icons.tsx").matchAll(/^(?:export const|const) (\w+?)(?:Icon)? = \/\*#__PURE__\*\/ make\("(\w+)"\)/gm)].map((m) => [m[2], m[2]]));
 
 for (const [app, map] of [["app", mobile], ["site", web]]) {
-  for (const [name, glyph] of Object.entries(map)) {
+  for (const [name, ref] of Object.entries(map)) {
     if (!(name in registry)) errors.push(`${app}: «${name}» não existe no registo`);
-    else if (registry[name] !== glyph) errors.push(`${app}: «${name}» usa ${glyph}, o registo define ${registry[name]}`);
+    if (name !== ref) errors.push(`${app}: «${name}» aponta para ${ref}`);
   }
   for (const name of Object.keys(registry)) if (!(name in map)) errors.push(`${app}: falta «${name}»`);
 }
+for (const name of Object.keys(registry)) if (!glyphs.includes(name)) errors.push(`icon-glyphs: falta «${name}» — corra scripts/gen-icons.mjs`);
 
 function walk(dir, out = []) {
   for (const f of readdirSync(dir)) {

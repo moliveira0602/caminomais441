@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
+import { Plus_Jakarta_Sans, Atkinson_Hyperlegible_Next, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { MotionProvider } from "@/components/motion/provider";
 
-const sans = Plus_Jakarta_Sans({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
+const sans = Atkinson_Hyperlegible_Next({ variable: "--font-sans-body", subsets: ["latin"], display: "swap" });
+/** Só para a marca (wordmark Camino+): mantém a tipografia original da logo. */
+const logo = Plus_Jakarta_Sans({ variable: "--font-logo", subsets: ["latin"], display: "swap" });
 const serif = Source_Serif_4({ variable: "--font-serif-editorial", subsets: ["latin"], display: "swap", style: ["normal", "italic"] });
 
 export const metadata: Metadata = {
@@ -14,13 +16,13 @@ export const metadata: Metadata = {
   icons: { icon: "/shell.svg" },
 };
 
-export const viewport: Viewport = { themeColor: "#082747", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#262B24", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-PT" className={`${sans.variable} ${serif.variable} scroll-smooth antialiased`}>
-      <body className="min-h-dvh bg-warm-50">
-        <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-navy-900">
+    <html lang="pt-PT" className={`${sans.variable} ${logo.variable} ${serif.variable} scroll-smooth antialiased`}>
+      <body className="min-h-dvh bg-canvas">
+        <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-ink">
           Saltar para o conteúdo
         </a>
         <MotionProvider>{children}</MotionProvider>

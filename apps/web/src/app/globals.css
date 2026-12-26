@@ -1,45 +1,53 @@
 @import "tailwindcss";
 
 /*
- * Camino+ design tokens — derivados de "Sistema de Identidade Camino+ em Movimento.png"
- * e do mockup "Camino+ — O Seu Companheiro no Caminho.png". Ver DESIGN_SYSTEM.md.
+ * Camino+ design tokens — espelho de apps/mobile/src/theme.ts (fonte das regras: DESIGN_SYSTEM.md).
+ * Só tema claro; os valores escuros estão preparados em `colorDark` no tema do app.
  */
 @theme {
-  /* Marca */
-  --color-navy-950: #031b30;
-  --color-navy-900: #082747;   /* Primária — cabeçalhos, identidade */
-  --color-navy-800: #0d3460;
-  --color-navy-700: #14437a;
-  --color-blue-700: #053d8a;
-  --color-blue-600: #064aa6;   /* Secundária — botões, navegação */
-  --color-blue-500: #1f63c4;
-  --color-blue-100: #e3edfb;
-  --color-blue-50: #f1f6fd;
-  --color-shell-500: #ffc400;  /* Destaque — concha, progresso */
-  --color-shell-600: #e6ae00;
-  --color-shell-100: #fff4cc;
-
-  /* Neutros (paleta de identidade) */
-  --color-warm-50: #f8f6ee;    /* Fundo quente — site, editorial */
-  --color-canvas: #f5f7fa;     /* Fundo da aplicação */
+  /* Superfícies */
+  --color-canvas: #f5f1e8;           /* Stone Cream — fundo */
   --color-surface: #ffffff;
-  --color-line: #e2e8f0;
-  --color-line-strong: #cbd5e1;
-  --color-neutral-400: #94a3bb;
-  --color-muted: #5b6b82;      /* texto secundário (≥4.5:1 em branco) */
-  --color-ink: #031b30;
-  --color-ink-soft: #1e3350;
+  --color-soft: #e3e7dc;             /* surface-secondary */
+  --color-soft-hover: #d5dacb;
+  --color-sunken: #f4f3ec;
+  --color-forest: #262b24;           /* Forest Black — texto e superfícies escuras */
+  --color-forest-raised: #363e32;
 
-  /* Estado */
-  --color-success: #15966a;
-  --color-success-bg: #e6f5ef;
-  --color-warning: #b9740a;
-  --color-warning-bg: #fdf3e1;
-  --color-danger: #c62a39;
-  --color-danger-bg: #fdecee;
+  /* Texto e contornos */
+  --color-ink: #262b24;
+  --color-muted: #65665e;
+  --color-placeholder: #74756c;
+  --color-line: #dddcd3;
+  --color-line-strong: #8a8b80;      /* ≥3:1: campos e controlos */
+  --color-track: #e6e4da;
+
+  /* Marca */
+  --color-gold: #ffb800;             /* Camino Gold — ação principal, sempre com texto forest */
+  --color-gold-hover: #e5a600;
+  --color-gold-soft: #fff1cc;
+  --color-gold-ink: #6e4f00;
+  --color-green: #53634a;            /* Pilgrim Green — percurso, ligações, secundário */
+  --color-green-strong: #3f4c38;
+  --color-earth: #805739;            /* Earth Brown — Tio Santiago, património */
+  --color-earth-soft: #f3e9df;
+
+  /* Estado (cor · texto legível · fundo) */
+  --color-success: #398052;
+  --color-success-ink: #2c6641;
+  --color-success-bg: #e4f0e7;
+  --color-warning: #d99024;
+  --color-warning-ink: #84540b;
+  --color-warning-bg: #fbf0dc;
+  --color-danger: #c44747;
+  --color-danger-ink: #a83434;
+  --color-danger-bg: #fae9e7;
+  --color-info: #467a9b;
+  --color-demo: #6a4c7d;
+  --color-demo-bg: #f0eaf4;
 
   /* Tipografia */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sans-body), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-serif-editorial), ui-serif, Georgia, serif;
 
   --text-display: 3.5rem;
@@ -73,9 +81,9 @@
   --radius-xl: 22px;
 
   /* Sombras — leves, como no mockup */
-  --shadow-card: 0 1px 2px rgb(8 39 71 / 0.06), 0 2px 8px rgb(8 39 71 / 0.05);
-  --shadow-raised: 0 4px 16px rgb(8 39 71 / 0.12), 0 1px 3px rgb(8 39 71 / 0.08);
-  --shadow-sheet: 0 -8px 32px rgb(8 39 71 / 0.16);
+  --shadow-card: 0 1px 2px rgb(38 43 36 / 0.06), 0 2px 8px rgb(38 43 36 / 0.05);
+  --shadow-raised: 0 4px 16px rgb(38 43 36 / 0.12), 0 1px 3px rgb(38 43 36 / 0.08);
+  --shadow-sheet: 0 -8px 32px rgb(38 43 36 / 0.16);
 
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 }
@@ -96,14 +104,16 @@ body {
   background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-weight: 450; /* corpo mais firme: leitura de relance, ao sol e em movimento */
   -webkit-font-smoothing: antialiased;
 }
 
 .tabular { font-variant-numeric: tabular-nums; }
 
 :focus-visible {
-  outline: 3px solid var(--color-shell-500);
-  outline-offset: 2px;
+  outline: 2px solid var(--color-forest);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 5px var(--color-gold);
   border-radius: 4px;
 }
 
@@ -117,7 +127,7 @@ body {
 }
 
 .skeleton {
-  background: linear-gradient(90deg, #eef2f7 0%, #f7f9fc 50%, #eef2f7 100%);
+  background: linear-gradient(90deg, var(--color-track) 0%, var(--color-sunken) 50%, var(--color-track) 100%);
   background-size: 200% 100%;
   animation: skeleton 1.4s ease-in-out infinite;
 }
@@ -131,9 +141,9 @@ body {
 .maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left { z-index: 1; }
 
 /* ───────── Superfícies do browser na paleta da marca ───────── */
-::selection { background: var(--color-shell-500); color: var(--color-navy-950); }
-html { scrollbar-color: var(--color-navy-700) var(--color-warm-50); accent-color: var(--color-blue-600); }
-input, textarea { caret-color: var(--color-blue-600); }
+::selection { background: var(--color-gold); color: var(--color-forest); }
+html { scrollbar-color: var(--color-green) var(--color-canvas); accent-color: var(--color-green); }
+input, textarea { caret-color: var(--color-green); }
 a { text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 
 /* Traçado do Caminho desenha-se uma vez (desligado por prefers-reduced-motion acima) */

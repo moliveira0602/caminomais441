@@ -15,12 +15,12 @@ export function Logo({ inverse = false, boxed = false, className = "" }: { inver
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       {boxed ? (
-        <span className="grid size-11 place-items-center rounded-xl bg-navy-800 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]">
-          <ShellMark className="size-7 text-shell-500" />
+        <span className="grid size-11 place-items-center rounded-xl bg-forest-raised shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]">
+          <ShellMark className="size-7 text-gold" />
         </span>
-      ) : <ShellMark className="size-8 text-shell-500" />}
-      <span className={`text-[22px] font-bold tracking-[-0.03em] ${inverse ? "text-white" : "text-navy-900"}`}>
-        Camino<span className="text-shell-500">+</span>
+      ) : <ShellMark className="size-8 text-gold" />}
+      <span className={`font-[family-name:var(--font-logo)] text-[22px] font-bold tracking-[-0.03em] ${inverse ? "text-white" : "text-ink"}`}>
+        Camino<span className="text-gold">+</span>
       </span>
     </span>
   );

@@ -6,7 +6,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { AccommodationType, Pace, RouteId } from "@camino/data";
-import { route } from "@camino/data";
+import { loadRoute, route, setActiveRoute } from "@camino/data";
 
 export type JourneyStatus = "planning" | "walking" | "resting" | "stage_done" | "completed";
 export type Experience = "first" | "some" | "many";
@@ -56,12 +56,21 @@ type State = {
   dailyBudget: number | null;
   offlineStages: number[];
   favorites: string[];
+  /** Itens do kit «Cuidados e alimentação» já colocados na mochila. */
+  careChecked: string[];
+  /** Ids dos avisos do sino já vistos. */
+  readNotifications: string[];
   /** Identificador local e aleatório (não pessoal) usado no QR da credencial. */
   pilgrimId: string;
+  /** Progresso guardado das rotas que não estão ativas (cada rota tem a sua jornada). */
+  routeState: Record<string, RouteState>;
 };
+type RouteState = { journey: State["journey"]; offlineStages: number[]; restAfterDays: number[] };
 
 type Actions = {
   setProfile: (p: Partial<Profile>) => void;
+  /** Troca de rota: carrega os dados (se preciso), guarda o progresso da atual e recupera o da nova. */
+  selectRoute: (id: RouteId) => Promise<void>;
   completeOnboarding: (opts: { alreadyWalkingStage?: number | null }) => void;
   startStage: (n?: number) => void;
   pauseStage: () => void;
@@ -80,6 +89,8 @@ type Actions = {
   setDailyBudget: (v: number | null) => void;
   markOffline: (stage: number) => void;
   toggleFavorite: (id: string) => void;
+  toggleCare: (id: string) => void;
+  markNotificationsRead: (ids: string[]) => void;
   resetAll: () => void;
 };
 
@@ -111,7 +122,10 @@ const initial: State = {
   dailyBudget: null,
   offlineStages: [],
   favorites: [],
+  careChecked: [],
+  readNotifications: [],
   pilgrimId: uid(),
+  routeState: {},
 };
 
 const stageKm = (n: number) => route.stages.find((s) => s.number === n)?.distanceKm ?? 0;
@@ -120,7 +134,20 @@ export const usePilgrim = create<State & Actions>()(
   persist(
     (set, get) => ({
       ...initial,
-      setProfile: (p) => set((s) => ({ profile: { ...s.profile, ...p } })),
+      setProfile: (p) =>
+        set((s) => {
+          if (p.routeId && p.routeId !== s.profile.routeId) {
+            if (!setActiveRoute(p.routeId)) return {}; // dados ainda não carregados: use selectRoute
+            const saved = { ...s.routeState, [s.profile.routeId]: { journey: s.journey, offlineStages: s.offlineStages, restAfterDays: s.restAfterDays } };
+            const next = saved[p.routeId] ?? { journey: initial.journey, offlineStages: [], restAfterDays: [] };
+            return { profile: { ...s.profile, ...p }, routeState: saved, journey: next.journey, offlineStages: next.offlineStages, restAfterDays: next.restAfterDays };
+          }
+          return { profile: { ...s.profile, ...p } };
+        }),
+      selectRoute: async (id) => {
+        await loadRoute(id);
+        get().setProfile({ routeId: id });
+      },
       completeOnboarding: ({ alreadyWalkingStage }) =>
         set((s) => {
           if (!alreadyWalkingStage) return { profile: { ...s.profile, onboarded: true } };
@@ -174,8 +201,10 @@ export const usePilgrim = create<State & Actions>()(
       toggleRestAfter: (day) => set((s) => ({ restAfterDays: s.restAfterDays.includes(day) ? s.restAfterDays.filter((d) => d !== day) : [...s.restAfterDays, day] })),
       setDailyBudget: (v) => set({ dailyBudget: v }),
       markOffline: (stage) => set((s) => ({ offlineStages: Array.from(new Set([...s.offlineStages, stage])) })),
+      markNotificationsRead: (ids) => set((s) => (ids.length ? { readNotifications: Array.from(new Set([...s.readNotifications, ...ids])).slice(-100) } : {})),
+      toggleCare: (id) => set((s) => ({ careChecked: s.careChecked.includes(id) ? s.careChecked.filter((c) => c !== id) : [...s.careChecked, id] })),
       toggleFavorite: (id) => set((s) => ({ favorites: s.favorites.includes(id) ? s.favorites.filter((f) => f !== id) : [...s.favorites, id] })),
-      resetAll: () => set({ ...initial, pilgrimId: uid(), profile: { ...initial.profile, locale: get().profile.locale } }),
+      resetAll: () => { setActiveRoute(initial.profile.routeId); set({ ...initial, pilgrimId: uid(), routeState: {}, profile: { ...initial.profile, locale: get().profile.locale } }); },
     }),
     { name: "camino-plus/pilgrim/v1", storage: createJSONStorage(() => AsyncStorage), version: 1 },
   ),

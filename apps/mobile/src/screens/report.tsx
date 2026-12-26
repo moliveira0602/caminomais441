@@ -42,9 +42,9 @@ export function ReportScreen() {
         <View style={styles.cover}>
           <Logo size={18} inverse />
           <Text variant="h2" tone="white">{profile.name || route.name}</Text>
-          <Text variant="bodySm" style={{ color: color.blue100 }}>{route.name}{first && last ? ` · ${fmt(first)} – ${fmt(last)}` : ""}</Text>
-          <ProgressBar value={j.totalPct} label={t("journey.ofCamino", { pct: Math.round(j.totalPct) })} />
-          <Text variant="caption" style={{ color: color.blue100 }}>{t("journey.walked", { km: `${j.totalWalked} km` })} {t("journey.ofCamino", { pct: Math.round(j.totalPct) })}</Text>
+          <Text variant="bodySm" style={{ color: color.onDarkMuted }}>{route.name}{first && last ? ` · ${fmt(first)} – ${fmt(last)}` : ""}</Text>
+          <ProgressBar value={j.totalPct} label={t("journey.ofCamino", { pct: Math.round(j.totalPct) })} inverse />
+          <Text variant="caption" style={{ color: color.onDarkMuted }}>{t("journey.walked", { km: `${j.totalWalked} km` })} {t("journey.ofCamino", { pct: Math.round(j.totalPct) })}</Text>
         </View>
 
         <Card style={styles.stats}>
@@ -67,21 +67,21 @@ export function ReportScreen() {
                 <Icons.done size={20} color={color.success} />
                 <View style={{ flex: 1 }}>
                   <Text variant="label">{s.number}. {s.fromName} → {s.toName}</Text>
-                  <Text variant="caption" tone="muted">{new Date(c.finishedAt).toLocaleDateString(intl, { day: "numeric", month: "short" })} · {c.distanceKm} km{c.activeMin != null ? ` · ${formatDuration(c.activeMin)}` : ""}</Text>
+                  <Text variant="caption" tone="textSecondary">{new Date(c.finishedAt).toLocaleDateString(intl, { day: "numeric", month: "short" })} · {c.distanceKm} km{c.activeMin != null ? ` · ${formatDuration(c.activeMin)}` : ""}</Text>
                 </View>
               </View>
             );
           })}
         </Card>
 
-        <Button label={t("common.share")} icon={<Icons.share size={18} color="#fff" />} onPress={share} disabled={!done.length} block />
+        <Button label={t("common.share")} icon={<Icons.share size={18} color={color.primaryForeground} />} onPress={share} disabled={!done.length} block />
       </Screen>
     </Page>
   );
 }
 
 const styles = StyleSheet.create({
-  cover: { backgroundColor: color.navy900, borderRadius: radius.xl, padding: space[5], gap: 10 },
+  cover: { backgroundColor: color.surfaceDark, borderRadius: radius.xl, padding: space[5], gap: 10 },
   stats: { flexDirection: "row", justifyContent: "space-around" },
-  row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: space[4], minHeight: 60, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: space[4], minHeight: 60, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border },
 });

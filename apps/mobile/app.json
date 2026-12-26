@@ -18,7 +18,7 @@
     "android": {
       "package": "pt.caminoplus.app",
       "adaptiveIcon": {
-        "backgroundColor": "#082747",
+        "backgroundColor": "#262B24",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -35,8 +35,8 @@
       "favicon": "./assets/images/favicon.png",
       "name": "Camino+",
       "shortName": "Camino+",
-      "themeColor": "#082747",
-      "backgroundColor": "#F3F5F8",
+      "themeColor": "#262B24",
+      "backgroundColor": "#F5F1E8",
       "display": "standalone",
       "lang": "pt-PT",
       "description": "O seu companheiro digital no Caminho de Santiago"
@@ -46,7 +46,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#082747",
+          "backgroundColor": "#262B24",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 96
         }
@@ -71,7 +71,7 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "backgroundColor": "#F3F5F8",
+    "backgroundColor": "#F5F1E8",
     "extra": {
       "router": {
         "asyncRoutes": {
