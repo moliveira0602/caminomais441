@@ -159,6 +159,7 @@ export function ProfileScreen() {
         <SectionTitle title={t("profile.privacy")} />
         <Card style={{ gap: 10 }}>
           <Text variant="bodySm" tone="textPrimary">{t("profile.privacyBody")}</Text>
+          <Button label={t("profile.privacyPolicy")} variant="outline" icon={<Icons.info size={18} color={color.textPrimary} />} onPress={() => Linking.openURL("https://camino-plus.vercel.app/privacidade")} />
           <Button label={t("profile.exportData")} variant="secondary" icon={<Icons.download size={18} color={color.textPrimary} />} onPress={exportData} />
           <Button label={t("profile.redoOnboarding")} variant="outline" icon={<Icons.reset size={18} color={color.textPrimary} />} onPress={redo} />
           <Button label={t("profile.deleteData")} variant="danger" icon={<Icons.delete size={18} color={color.white} />} onPress={deleteAll} />

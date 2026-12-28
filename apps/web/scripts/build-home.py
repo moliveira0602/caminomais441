@@ -38,7 +38,7 @@ T = {
     "Embrace the wind,": "O Caminho inteiro,",
     "embrace your power.": "no\u00a0seu\u00a0bolso.",
     "Our innovative solutions, including solar, wind, and energy storage systems, are designed to reduce carbon footprints and provide cost-effective power for homes and businesses.":
-        "Planeie ao seu ritmo, navegue etapa a etapa, pergunte ao Tio Santiago e chegue a Santiago com a jornada registada. Quatro Caminhos, numa só app, que continua consigo quando a rede falha.",
+        "Planeie ao seu ritmo, navegue etapa a etapa, pergunte ao Tio Santiago e chegue a Santiago com a jornada registada. Três Caminhos, numa só app, que continua consigo quando a rede falha.",
     "Get started": "Começar agora",
     "What we do": "O que é a Camino+",
     "We are dedicated to making clean power accessible, affordable, and effective.": "Mais do que chegar ao destino. Viver cada passo.",
@@ -46,9 +46,9 @@ T = {
     "Sunergy was founded with a vision to drive sustainable energy solutions that empower individuals, businesses, and communities.":
         "Um só lugar para planear, navegar, cuidar de si e guardar memórias, do primeiro dia à Praza do Obradoiro.",
     "Learn more": "Saber mais",
-    "70%": "4", "Savings on Energy Bills": "Caminhos disponíveis",
-    "100%": "1965 km", "Renewable Energy": "De traçados na app",
-    "50K+": "84", "Homes Powered": "Etapas com altimetria",
+    "70%": "3", "Savings on Energy Bills": "Caminhos disponíveis",
+    "100%": "1125 km", "Renewable Energy": "De traçados na app",
+    "50K+": "49", "Homes Powered": "Etapas com altimetria",
     "30%": "0 €", "Increase in Home Value": "Para o essencial",
     "$31M": "3", "Worth of savings": "Idiomas na app",
     "10M+": "112", "Tons of CO₂ Avoided": "Emergência a um toque",
@@ -236,7 +236,7 @@ def svg(m):
     return f"/home/img/{name}.svg"
 src = re.sub(r"https://framerusercontent\.com/images/([A-Za-z0-9]+)\.svg", svg, src)
 shutil.copy(BRAND / "icone-app.svg", OUT / "img/favicon.svg")
-# Mapa de "O que fazemos": a Península em pontos (contorno simplificado) com os 4 Caminhos reais.
+# Mapa de "O que fazemos": a Península em pontos (contorno simplificado) com os Caminhos disponíveis (o do Norte volta quando tiver altimetria e serviços).
 IBERIA = [(-9.27,42.9),(-8.4,43.37),(-7.87,43.77),(-7.04,43.56),(-5.85,43.66),(-3.8,43.48),(-3.05,43.38),(-2.0,43.32),(-1.56,43.48),
     (-1.3,44.05),(3.9,44.05),(3.9,43.55),(3.05,43.1),(3.32,42.32),(2.17,41.38),(1.25,41.1),(0.87,40.7),(0.05,39.97),(-0.33,39.47),
     (0.23,38.73),(-0.48,38.34),(-0.69,37.63),(-0.98,37.6),(-2.19,36.72),(-4.42,36.72),(-5.35,36.12),(-5.6,36.0),(-6.29,36.53),
@@ -252,7 +252,7 @@ def inside(x, y, poly):
     return hit
 poly = [xy(*p) for p in IBERIA]
 dots = "".join(f"M{x} {y}h0" for x in range(263, 817, 9) for y in range(52, 478, 9) if inside(x, y, poly))
-ROUTES = [("frances", "Francês", "#e5a600"), ("norte", "do Norte", "#53634a"), ("portugues-central", "Português", "#805739"), ("ingles", "Inglês", "#467a9b")]
+ROUTES = [("frances", "Francês", "#e5a600"), ("portugues-central", "Português", "#805739"), ("ingles", "Inglês", "#467a9b")]
 lines, legend = "", ""
 for i, (rid, name, color) in enumerate(ROUTES):
     data = json.loads((ROOT / f"packages/data/data/{rid}.json").read_text())
@@ -267,10 +267,10 @@ for i, (rid, name, color) in enumerate(ROUTES):
 def city(name, lon, lat, dx, dy, anchor="middle"):
     x, y = xy(lon, lat)
     return f'<text class="home-city" x="{x + dx:.0f}" y="{y + dy:.0f}" text-anchor="{anchor}">{name}</text>'
-cities = (city("Ferrol", -8.24, 43.48, -4, -12) + city("Irún", -1.79, 43.34, 0, -13) + city("Saint-Jean", -1.24, 43.16, 12, 20, "start")
+cities = (city("Ferrol", -8.24, 43.48, -4, -12) + city("Saint-Jean", -1.24, 43.16, 12, 20, "start")
           + city("Porto", -8.61, 41.14, 12, 5, "start"))
 gx, gy = xy(-8.545, 42.88)
-MAP = (f'<svg class="home-routes" viewBox="0 0 1300 613" role="img" aria-label="Mapa da Península Ibérica com os Caminhos Francês, do Norte, Português Central e Inglês até Santiago de Compostela">'
+MAP = (f'<svg class="home-routes" viewBox="0 0 1300 613" role="img" aria-label="Mapa da Península Ibérica com os Caminhos Francês, Português Central e Inglês até Santiago de Compostela">'
        f'<path class="home-land" d="{dots}"/>{lines}'
        f'<circle class="home-pulse" cx="{gx:.1f}" cy="{gy:.1f}" r="9"/><circle class="home-goal" cx="{gx:.1f}" cy="{gy:.1f}" r="8"/>'
        f'<text class="home-santiago" x="{gx - 14:.0f}" y="{gy + 5:.0f}" text-anchor="end">Santiago</text>{cities}<g class="home-legend">{legend}</g></svg>')

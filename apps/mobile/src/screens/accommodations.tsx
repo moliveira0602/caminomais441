@@ -8,6 +8,7 @@ import { AppHeader, Page } from "@/components/layout";
 import { formatDistanceM } from "@/components/poi";
 import { Badge, Chips, EmptyState, Notice, Text } from "@/components/ui";
 import { useT } from "@/i18n";
+import { useNow } from "@/hooks/use-now";
 import { usePilgrim } from "@/store/pilgrim";
 import { alpha, color, MAX_CONTENT_WIDTH, radius, shadow, space } from "@/theme";
 
@@ -19,6 +20,7 @@ export function AccommodationsScreen({ stageParam }: { stageParam?: number }) {
   const insets = useSafeAreaInsets();
   const currentStage = usePilgrim((s) => s.journey.currentStage);
   const last = usePilgrim((s) => s.lastLocation);
+  const now = useNow();
   const favorites = usePilgrim((s) => s.favorites);
   const toggleFavorite = usePilgrim((s) => s.toggleFavorite);
   const stage = getStage(stageParam ?? currentStage)!;
@@ -26,7 +28,7 @@ export function AccommodationsScreen({ stageParam }: { stageParam?: number }) {
   const [type, setType] = useState<"any" | AccommodationType>("any");
 
   // Referência para distâncias: posição do peregrino (se recente) ou o fim da etapa.
-  const fresh = last && Date.now() - last.at < 60 * 60 * 1000;
+  const fresh = last && now - last.at < 60 * 60 * 1000;
   const ref: [number, number] = fresh ? [last!.lon, last!.lat] : stage.geometry.at(-1)!;
 
   const list = useMemo(() => {

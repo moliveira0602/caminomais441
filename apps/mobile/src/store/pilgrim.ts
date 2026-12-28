@@ -206,7 +206,16 @@ export const usePilgrim = create<State & Actions>()(
       toggleFavorite: (id) => set((s) => ({ favorites: s.favorites.includes(id) ? s.favorites.filter((f) => f !== id) : [...s.favorites, id] })),
       resetAll: () => { setActiveRoute(initial.profile.routeId); set({ ...initial, pilgrimId: uid(), routeState: {}, profile: { ...initial.profile, locale: get().profile.locale } }); },
     }),
-    { name: "camino-plus/pilgrim/v1", storage: createJSONStorage(() => AsyncStorage), version: 1 },
+    { name: "camino-plus/pilgrim/v1", storage: createJSONStorage(() => AsyncStorage),
+      version: 2,
+      migrate: (saved) => {
+        // v1 marcava etapas como disponíveis offline sem guardar o estilo nem as letras do mapa.
+        const s = saved as State;
+        s.offlineStages = [];
+        for (const r of Object.values(s.routeState ?? {})) r.offlineStages = [];
+        return s as State & Actions;
+      },
+    },
   ),
 );
 

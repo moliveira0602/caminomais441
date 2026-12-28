@@ -42,6 +42,7 @@ export const es: Dict = {
     albergue_public: "Albergue público", albergue_private: "Albergue privado", hostel: "Hostel", hotel: "Hotel",
     guest_house: "Pensión", local_lodging: "Apartamento turístico", rural: "Turismo rural", other: "Alojamiento",
   },
+  tracking: { title: "Etapa en curso", body: "Guardando el recorrido y avisando si sales del trazado." },
   notif: {
     title: "Notificaciones",
     empty: "Sin notificaciones",
@@ -115,6 +116,7 @@ export const es: Dict = {
     legendOfficial: "Trazado validado", legendAlt: "Alternativa", legendDone: "Recorrido", legendYou: "Tu posición",
     legendUnverified: "Información no verificada", layerLodging: "Alojamiento", layerWater: "Agua", layerPharmacy: "Farmacias",
     layerHealth: "Salud", layerChurch: "Iglesias", layerFood: "Comer", layerShop: "Supermercados", layerHeritage: "Patrimonio",
+    downloadFailed: "No se pudo guardar el mapa. Comprueba la conexión e inténtalo de nuevo.",
     mapUnavailable: "El mapa necesita conexión la primera vez. El trazado y los datos de la etapa siguen disponibles abajo.",
     tracking: "Grabando el recorrido",
     gpsNote: "El GPS puede tener un error de 5–50 m y consume batería. La app no ofrece seguimiento continuo ni rescate.",
@@ -270,6 +272,7 @@ export const es: Dict = {
     title: "Perfil", plan: "Mi plan", language: "Idioma", dailyDistance: "Distancia diaria", pace: "Ritmo",
     startDate: "Fecha de salida", privacy: "Privacidad y datos",
     privacyBody: "Tus datos se quedan en este dispositivo hasta que crees una cuenta. Puedes exportarlos o borrarlos cuando quieras.",
+    privacyPolicy: "Política de privacidad",
     exportData: "Exportar mis datos", deleteData: "Borrar todos los datos",
     deleteConfirm: "Esto borra el plan, el diario y los ajustes de este dispositivo. ¿Continuar?", account: "Cuenta",
     accountBody: "Crea una cuenta para sincronizar entre dispositivos y participar en la comunidad.", createAccount: "Crear cuenta",

@@ -33,22 +33,12 @@ export function DiscoverScreen() {
   const [results, setResults] = useState<Place[] | null>(null);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState(false);
-  const [items, setItems] = useState<Item[] | null>(null);
-
-  // Posição pedida pelo botão: quando chega, passa a ser a origem (e tenta dar-lhe nome).
-  useEffect(() => {
-    if (!wantGps || !loc.last) return;
-    setWantGps(false);
-    const { lon, lat } = loc.last;
-    setOrigin({ name: t("discover.here"), lon, lat });
-    void reversePlace(lat, lon).then((p) => { if (p) setOrigin((o) => (o && o.lat === lat && o.lon === lon ? { ...o, name: p.name } : o)); });
-  }, [wantGps, loc.last, t]);
+  const [found, setFound] = useState<{ origin: Origin; list: Item[] } | null>(null);
 
   // Calcula, para cada Caminho disponível, o ponto do traçado mais perto da origem.
   useEffect(() => {
-    if (!origin) { setItems(null); return; }
+    if (!origin) return;
     let alive = true;
-    setItems(null);
     void (async () => {
       const available = ROUTE_CATALOG.filter((r) => r.status === "available");
       const loaded = await Promise.all(available.map(async (r) => ({ r, bundle: await loadRoute(r.id).catch(() => null) })));
@@ -56,12 +46,23 @@ export function DiscoverScreen() {
         .filter((x) => x.bundle)
         .map(({ r, bundle }) => ({ id: r.id, name: r.name, from: r.from, to: r.to, access: nearestOnRoute(bundle!.route, [origin.lon, origin.lat]) }))
         .sort((a, b) => a.access.distanceM - b.access.distanceM);
-      if (alive) setItems(list);
+      if (alive) setFound({ origin, list });
     })();
     return () => { alive = false; };
   }, [origin]);
+  const items = found && found.origin === origin ? found.list : null;
 
-  const useGps = () => { setResults(null); setWantGps(true); void loc.request(); };
+  /** A posição pedida pelo botão passa a ser a origem (e tenta dar-lhe nome). */
+  const locateMe = async () => {
+    setResults(null); setWantGps(true);
+    const pos = await loc.request();
+    setWantGps(false);
+    if (!pos) return;
+    const { lon, lat } = pos;
+    setOrigin({ name: t("discover.here"), lon, lat });
+    const p = await reversePlace(lat, lon);
+    if (p) setOrigin((o) => (o && o.lat === lat && o.lon === lon ? { ...o, name: p.name } : o));
+  };
 
   const doSearch = useCallback(async () => {
     setSearching(true); setSearchError(false); setResults(null);
@@ -87,8 +88,8 @@ export function DiscoverScreen() {
           <>
             <Text variant="body" tone="textPrimary">{t("discover.intro")}</Text>
             <Card style={{ gap: 12 }}>
-              <Button label={wantGps && !loc.last && !loc.issue ? t("discover.locating") : t("discover.useGps")} icon={<Icons.locate size={18} color={color.primaryForeground} />} onPress={useGps} loading={wantGps && !loc.last && !loc.issue} block />
-              {loc.issue ? <GpsNotice issue={loc.issue} onRetry={useGps} /> : null}
+              <Button label={wantGps ? t("discover.locating") : t("discover.useGps")} icon={<Icons.locate size={18} color={color.primaryForeground} />} onPress={() => { void locateMe(); }} loading={wantGps} block />
+              {loc.issue ? <GpsNotice issue={loc.issue} onRetry={() => { void locateMe(); }} /> : null}
               <View style={styles.or}><Divider /><Text variant="caption" tone="textSecondary" style={styles.orText}>{t("discover.orType")}</Text></View>
               <Field value={query} onChangeText={setQuery} placeholder={t("discover.placeholder")} returnKeyType="search" onSubmitEditing={() => { void doSearch(); }} autoCapitalize="words" accessibilityLabel={t("discover.search")} />
               <Button label={t("discover.search")} variant="secondary" icon={<Icons.search size={18} color={color.secondaryStrong} />} onPress={() => { void doSearch(); }} loading={searching} disabled={query.trim().length < 2} block />

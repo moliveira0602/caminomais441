@@ -25,7 +25,9 @@
         "../../packages/data/src/icon-glyphs.ts"
       ]
     },
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true
   },
   "include": [
     "**/*.ts",

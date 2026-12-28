@@ -105,6 +105,7 @@ export const pt = {
     rural: "Turismo rural",
     other: "Alojamento",
   },
+  tracking: { title: "Etapa em curso", body: "A gravar o percurso e a avisar se sair do traçado." },
   notif: {
     title: "Notificações",
     empty: "Sem notificações",
@@ -237,6 +238,7 @@ export const pt = {
     layerFood: "Comer",
     layerShop: "Supermercados",
     layerHeritage: "Património",
+    downloadFailed: "Não foi possível guardar o mapa. Confirme a ligação e tente novamente.",
     mapUnavailable: "O mapa precisa de ligação na primeira utilização. O traçado e os dados da etapa continuam disponíveis abaixo.",
     tracking: "A registar o percurso",
     gpsNote: "O GPS pode ter erro de 5–50 m e consome bateria. A app não faz monitorização contínua nem serviço de resgate.",
@@ -487,6 +489,7 @@ export const pt = {
     startDate: "Data de partida",
     privacy: "Privacidade e dados",
     privacyBody: "Os seus dados ficam neste dispositivo até criar conta. Pode exportá-los ou apagá-los a qualquer momento.",
+    privacyPolicy: "Política de privacidade",
     exportData: "Exportar os meus dados",
     deleteData: "Apagar todos os dados",
     deleteConfirm: "Isto apaga o plano, diário e definições deste dispositivo. Continuar?",

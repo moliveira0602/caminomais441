@@ -6,7 +6,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { Icons } from "@/components/icon";
 import { GuideLogo } from "@/components/guide-logo";
-import { ROUTE_CATALOG, buildPlan, formatKm, route, type AccommodationType } from "@camino/data";
+import { ROUTE_CATALOG, localDate, buildPlan, formatKm, route, type AccommodationType } from "@camino/data";
 import { Logo, ShellMark } from "@/components/shell";
 import { Badge, Button, Field, IconButton, Text, ToggleChip } from "@/components/ui";
 import { LOCALES, useT } from "@/i18n";
@@ -24,7 +24,7 @@ const ACCESS = ["mobility", "vision", "hearing", "diet", "medical"] as const;
 function nextDates() {
   const out: string[] = [];
   const d = new Date();
-  for (let i = 0; i < 120; i++) { const x = new Date(d); x.setDate(d.getDate() + i); out.push(x.toISOString().slice(0, 10)); }
+  for (let i = 0; i < 120; i++) { const x = new Date(d); x.setDate(d.getDate() + i); out.push(localDate(x)); }
   return out;
 }
 
@@ -42,7 +42,7 @@ export function Onboarding() {
   const go = (d: 1 | -1) => setStep(STEPS[Math.max(0, Math.min(STEPS.length - 1, idx + d))]);
 
   const plan = useMemo(() => buildPlan({ dailyKm: profile.dailyKm, pace: profile.pace, startDate: profile.startDate }), [profile.dailyKm, profile.pace, profile.startDate, profile.routeId]);
-  const dates = useMemo(nextDates, []);
+  const dates = useMemo(() => nextDates(), []);
 
   const finish = () => {
     complete({ alreadyWalkingStage: dateMode === "walking" ? walkingStage ?? 1 : null });

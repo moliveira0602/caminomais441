@@ -74,7 +74,7 @@ export function useDirections(from: Point | null, to: Point) {
   const lastFetch = useRef(0);
   const busy = useRef(false);
   const fromRef = useRef(from);
-  fromRef.current = from;
+  useEffect(() => { fromRef.current = from; });
 
   const calc = useCallback(async () => {
     const f = fromRef.current;

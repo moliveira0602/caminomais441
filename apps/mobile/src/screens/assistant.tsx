@@ -7,12 +7,15 @@ import { PoiRow } from "@/components/poi";
 import { Badge, Button, Notice, Text } from "@/components/ui";
 import { useT } from "@/i18n";
 import { useJourney } from "@/hooks/use-journey";
+import { useNow } from "@/hooks/use-now";
 import { usePilgrim } from "@/store/pilgrim";
 import { detectIntent, runIntent, type AssistantContext, type ToolAnswer } from "@/assistant/tools";
 import { askRemote, remoteConfigured } from "@/assistant/remote";
 import { alpha, color, MAX_CONTENT_WIDTH, radius, space } from "@/theme";
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+/** Relógio para os temporizadores da conversa (só usado em respostas a toques, nunca no render). */
+const clock = () => Date.now();
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 /** Tempo de "escrita" de um balão: cerca de 50 caracteres por segundo, entre 0,8 s e 3 s. */
 const typingMs = (text: string) => Math.min(3000, Math.max(800, 450 + text.length * 20));
@@ -35,6 +38,7 @@ export function AssistantScreen() {
   const j = useJourney();
   const profile = usePilgrim((s) => s.profile);
   const last = usePilgrim((s) => s.lastLocation);
+  const now = useNow();
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -43,7 +47,7 @@ export function AssistantScreen() {
 
   const ctx: AssistantContext = {
     stageNumber: j.stage.number, doneInStageKm: j.doneInStageKm,
-    location: last && Date.now() - last.at < 60 * 60 * 1000 ? { lon: last.lon, lat: last.lat } : null,
+    location: last && now - last.at < 60 * 60 * 1000 ? { lon: last.lon, lat: last.lat } : null,
     dailyKm: profile.dailyKm, pace: profile.pace, startDate: profile.startDate, intl,
   };
 
@@ -53,7 +57,7 @@ export function AssistantScreen() {
     const text = q.trim();
     if (!text || busy) return;
     setInput("");
-    const uid = Date.now().toString(36);
+    const uid = clock().toString(36);
     setMsgs((m) => [...m, { id: uid, role: "user", text }]);
     setBusy(true);
     scrollSoon();
@@ -67,12 +71,12 @@ export function AssistantScreen() {
     if (!urgent) await wait(rand(550, 1000)); // lê a mensagem antes de começar a escrever
     setTyping(true);
     scrollSoon();
-    const typingSince = Date.now();
+    const typingSince = clock();
     const answer = await compute;
     const parts = urgent ? [answer.text] : chunk(answer.text);
     for (let i = 0; i < parts.length; i++) {
       const last = i === parts.length - 1;
-      if (!urgent) await wait(Math.max(350, typingMs(parts[i]) - (i === 0 ? Date.now() - typingSince : 0)));
+      if (!urgent) await wait(Math.max(350, typingMs(parts[i]) - (i === 0 ? clock() - typingSince : 0)));
       setMsgs((m) => [...m, { id: `${uid}a${i}`, role: "assistant", text: parts[i], answer: last ? answer : undefined }]);
       scrollSoon();
       if (!last) await wait(rand(350, 700)); // pausa curta antes do balão seguinte (os pontinhos continuam)
@@ -184,7 +188,7 @@ function MascotHero() {
 
 /** Entrada suave de cada balão (sobe 8 px e aparece), como numa conversa a sério. */
 function FadeIn({ children, style }: { children: React.ReactNode; style?: React.ComponentProps<typeof Animated.View>["style"] }) {
-  const v = useRef(new Animated.Value(0)).current;
+  const [v] = useState(() => new Animated.Value(0));
   useEffect(() => { Animated.timing(v, { toValue: 1, duration: 240, easing: Easing.out(Easing.quad), useNativeDriver: Platform.OS !== "web" }).start(); }, [v]);
   return <Animated.View style={[style, { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>{children}</Animated.View>;
 }
@@ -201,7 +205,7 @@ function Bubble({ role, children }: { role: "user" | "assistant"; children: Reac
 
 /** "A escrever…": três pontinhos que saltam em sequência. */
 function TypingBubble({ label }: { label: string }) {
-  const dots = useRef([0, 1, 2].map(() => new Animated.Value(0.3))).current;
+  const [dots] = useState(() => [0, 1, 2].map(() => new Animated.Value(0.3)));
   useEffect(() => {
     const native = Platform.OS !== "web";
     const loops = dots.map((d, i) => Animated.loop(Animated.sequence([

@@ -79,14 +79,15 @@ async function loadWeather(key: string, lat: number, lon: number, place: string)
 }
 
 export function useWeather(lat: number, lon: number, place: string) {
-  const [state, setState] = useState<{ data: Weather | null; error: boolean; loading: boolean }>({ data: null, error: false, loading: true });
+  const key = `${lat},${lon},${place}`;
+  const [state, setState] = useState<{ key: string; data: Weather | null; error: boolean }>({ key: "", data: null, error: false });
   useEffect(() => {
     let alive = true;
-    setState((s) => ({ ...s, loading: true }));
     fetchWeather(lat, lon, place)
-      .then((data) => alive && setState({ data, error: false, loading: false }))
-      .catch(() => alive && setState({ data: null, error: true, loading: false }));
+      .then((data) => alive && setState({ key, data, error: false }))
+      .catch(() => alive && setState({ key, data: null, error: true }));
     return () => { alive = false; };
-  }, [lat, lon, place]);
-  return state;
+  }, [key, lat, lon, place]);
+  const current = state.key === key;
+  return { data: state.data, error: current && state.error, loading: !current };
 }

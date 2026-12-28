@@ -8,6 +8,7 @@ import { AppHeader, Page, Screen } from "@/components/layout";
 import { PoiRow, poiTitle, poiType } from "@/components/poi";
 import { Badge, Button, Card, EmptyState, Field, Notice, SectionTitle, Segmented, Text } from "@/components/ui";
 import { useT } from "@/i18n";
+import { useNow } from "@/hooks/use-now";
 import { usePilgrim } from "@/store/pilgrim";
 import { categoryColor, color, MAX_CONTENT_WIDTH, radius, shadow, space } from "@/theme";
 
@@ -89,8 +90,9 @@ export function ServiceCategoryScreen({ id }: { id: string }) {
   const cat = SERVICE_CATEGORIES.find((c) => c.id === id);
   const currentStage = usePilgrim((s) => s.journey.currentStage);
   const last = usePilgrim((s) => s.lastLocation);
+  const now = useNow();
   const stage = getStage(currentStage)!;
-  const fresh = !!last && Date.now() - last.at < 60 * 60 * 1000;
+  const fresh = !!last && now - last.at < 60 * 60 * 1000;
   const [scope, setScope] = useState<Scope>(fresh ? "near" : "stage");
   const [query, setQuery] = useState("");
 

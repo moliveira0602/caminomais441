@@ -12,7 +12,8 @@
       "supportsTablet": true,
       "bundleIdentifier": "pt.caminoplus.app",
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "A Camino+ usa a sua localização para mostrar a sua posição no Caminho e calcular o progresso da etapa. A localização fica no seu dispositivo."
+        "NSLocationWhenInUseUsageDescription": "A Camino+ usa a sua localização para mostrar onde está e gravar a etapa, incluindo com o ecrã bloqueado enquanto caminha. Fica no seu dispositivo.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -24,10 +25,13 @@
       },
       "permissions": [
         "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.ACCESS_FINE_LOCATION",
-        "android.permission.RECORD_AUDIO"
+        "android.permission.ACCESS_FINE_LOCATION"
       ],
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "web": {
       "output": "single",
@@ -56,14 +60,21 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "A Camino+ usa a sua localização para mostrar a sua posição no Caminho e calcular o progresso da etapa. A localização fica no seu dispositivo."
+          "locationWhenInUsePermission": "A Camino+ usa a sua localização para mostrar onde está e gravar a etapa, incluindo com o ecrã bloqueado enquanto caminha. Fica no seu dispositivo.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": false,
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": false,
+          "isAndroidForegroundServiceEnabled": true
         }
       ],
       [
         "expo-image-picker",
         {
           "photosPermission": "A Camino+ usa as suas fotografias apenas para a foto de perfil, guardada neste dispositivo.",
-          "cameraPermission": "A Camino+ usa a câmara apenas para tirar a sua foto de perfil, guardada neste dispositivo."
+          "cameraPermission": "A Camino+ usa a câmara apenas para tirar a sua foto de perfil, guardada neste dispositivo.",
+          "microphonePermission": false
         }
       ]
     ],

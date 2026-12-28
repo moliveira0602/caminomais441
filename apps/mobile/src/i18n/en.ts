@@ -42,6 +42,7 @@ export const en: Dict = {
     albergue_public: "Public albergue", albergue_private: "Private albergue", hostel: "Hostel", hotel: "Hotel",
     guest_house: "Guest house", local_lodging: "Holiday rental", rural: "Rural tourism", other: "Accommodation",
   },
+  tracking: { title: "Stage in progress", body: "Recording your path and warning you if you leave the route." },
   notif: {
     title: "Notifications",
     empty: "No notifications",
@@ -115,6 +116,7 @@ export const en: Dict = {
     legendOfficial: "Validated route", legendAlt: "Alternative", legendDone: "Walked", legendYou: "Your position",
     legendUnverified: "Unverified information", layerLodging: "Lodging", layerWater: "Water", layerPharmacy: "Pharmacies",
     layerHealth: "Health", layerChurch: "Churches", layerFood: "Food", layerShop: "Supermarkets", layerHeritage: "Heritage",
+    downloadFailed: "The map couldn't be saved. Check your connection and try again.",
     mapUnavailable: "The map needs a connection the first time. Route and stage data are still available below.",
     tracking: "Recording your track",
     gpsNote: "GPS can be off by 5–50 m and uses battery. The app does not provide continuous monitoring or rescue.",
@@ -270,6 +272,7 @@ export const en: Dict = {
     title: "Profile", plan: "My plan", language: "Language", dailyDistance: "Daily distance", pace: "Pace",
     startDate: "Start date", privacy: "Privacy & data",
     privacyBody: "Your data stays on this device until you create an account. You can export or delete it at any time.",
+    privacyPolicy: "Privacy policy",
     exportData: "Export my data", deleteData: "Delete all data",
     deleteConfirm: "This deletes the plan, journal and settings on this device. Continue?", account: "Account",
     accountBody: "Create an account to sync across devices and join the community.", createAccount: "Create account",

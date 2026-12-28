@@ -144,11 +144,29 @@ export const MAP_JS = String.raw`
     });
   }
 
+  // Apps iOS/Android com mapa guardado: os pedidos passam pela app, que responde com o ficheiro do telemóvel.
+  var pending = {}, seq = 0;
+  function bridge(){
+    ml.addProtocol('cm', function(params){
+      var url = 'https://' + params.url.slice('cm://'.length);
+      var id = ++seq;
+      return new Promise(function(resolve){ pending[id] = resolve; emit({ type: 'res', id: String(id), url: url }); }).then(function(b64){
+        if (b64 == null) return fetch(url).then(function(r){ if (!r.ok) throw new Error(r.status + ' ' + url); return params.type === 'json' ? r.json() : r.arrayBuffer(); }).then(function(data){ return { data: data }; });
+        var bin = atob(b64), bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return { data: params.type === 'json' ? JSON.parse(new TextDecoder().decode(bytes)) : bytes.buffer };
+      });
+    });
+  }
+
   window.CaminoMap = {
+    resource: function(id, b64){ var done = pending[id]; delete pending[id]; if (done) done(b64); },
     init: function(container, maplibregl, o, emitFn){
       ml = maplibregl; opts = o; emit = emitFn;
       try {
-        map = new ml.Map({ container: container, style: o.styleUrl, center: o.stages[0] ? o.stages[0].geometry[0] : [-8.6, 41.2], zoom: o.stages[0] ? 9 : 5, attributionControl: { compact: true }, pitchWithRotate: false, dragRotate: false });
+        if (o.offline) bridge();
+        map = new ml.Map({ container: container, style: o.styleUrl, center: o.stages[0] ? o.stages[0].geometry[0] : [-8.6, 41.2], zoom: o.stages[0] ? 9 : 5, attributionControl: { compact: true }, pitchWithRotate: false, dragRotate: false,
+          transformRequest: o.offline ? function(u){ return u.indexOf('https://tiles.openfreemap.org/') === 0 ? { url: 'cm://' + u.slice('https://'.length) } : { url: u }; } : undefined });
       } catch (e) { emit({ type: 'error', message: String(e) }); return; }
       map.touchZoomRotate.disableRotation();
       map.on('error', function(e){ if (!loaded) emit({ type: 'error', message: (e && e.error && e.error.message) || 'map error' }); });

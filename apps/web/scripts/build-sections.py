@@ -5,8 +5,7 @@ def shot(n, alt, cls=""):
     return f'<img class="{cls}" src="/home/tour/{n}.webp" alt="{alt}" width="600" height="1304" loading="lazy" decoding="async">'
 
 def sections_html(ROOT, APP, MAP, tour):
-    routes = [("frances", "Francês", "de Saint-Jean-Pied-de-Port", "#e5a600"), ("norte", "do Norte", "de Irún, junto ao mar", "#53634a"),
-              ("portugues-central", "Português Central", "do Porto, por Barcelos e Tui", "#805739"), ("ingles", "Inglês", "de Ferrol", "#467a9b")]
+    routes = [("frances", "Francês", "de Saint-Jean-Pied-de-Port", "#e5a600"), ("portugues-central", "Português Central", "do Porto, por Barcelos e Tui", "#805739"), ("ingles", "Inglês", "de Ferrol", "#467a9b")]
     rows = ""
     for rid, name, start, color in routes:
         d = json.loads((ROOT / f"packages/data/data/{rid}.json").read_text())
@@ -15,7 +14,7 @@ def sections_html(ROOT, APP, MAP, tour):
     paths = MAP.replace('viewBox="0 0 1300 613"', 'viewBox="205 40 615 440"')
 
     caminhos = f'''<section class="hs" id="o-que-fazemos"><div class="hs-wrap">
-<header class="hs-head" data-reveal><h2>Quatro Caminhos, etapa a etapa.</h2><p>Traçado real, altimetria e pontos de apoio para planear do primeiro passo à Praza do Obradoiro. Descarregue a etapa e siga mesmo sem rede.</p></header>
+<header class="hs-head" data-reveal><h2>Três Caminhos, etapa a etapa.</h2><p>Traçado real, altimetria e pontos de apoio para planear do primeiro passo à Praza do Obradoiro. Descarregue a etapa e siga mesmo sem rede.</p></header>
 <div class="hs-atlas" data-reveal><div class="hs-map">{paths}</div><ul class="hs-routes">{rows}</ul></div></div></section>'''
 
     features = f'''<section class="hs" id="funcionalidades"><div class="hs-wrap">

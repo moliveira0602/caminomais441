@@ -5,6 +5,7 @@
 import { buildPlan, getStage, haversine, poisAlong, poisNear, route, type Pace, type Poi } from "@camino/data";
 import { fetchWeather } from "@/hooks/use-weather";
 import type { TFn } from "@/i18n";
+import { isEmergency } from "./emergency";
 
 export type Source = { label: string; url?: string };
 export type ToolAnswer = { text: string; /** conversa leve (sem fontes nem grau de confiança) */ chat?: boolean; items?: { poi: Poi; distanceM?: number }[]; sources: Source[]; confidence: "high" | "medium" | "low"; emergency?: boolean };
@@ -20,11 +21,9 @@ export type AssistantContext = {
 };
 
 
-const EMERGENCY = /\b(112|socorro|emerg[eê]ncia|emergencia|ajuda urgente|acidente|ferid[oa]|inconsciente|desmai|dor no peito|sangr|help me|emergency|injured|herido|urgencia|perdid[oa] e)\b/i;
-
 export function detectIntent(q: string): "emergency" | "greeting" | "thanks" | "about" | "tired" | "weather" | "water" | "pharmacy" | "sleep" | "adjust" | "visit" | "unknown" {
   const s = q.toLowerCase().trim();
-  if (EMERGENCY.test(s)) return "emergency";
+  if (isEmergency(q)) return "emergency";
   // conversa leve: só quando a mensagem é curta/direta, para não "roubar" perguntas a sério
   if (s.length <= 40 && /^(ol[aá]|oi|ei|bom dia|boa tarde|boa noite|hello|hi|hey|good (morning|afternoon|evening)|hola|buenas|buen[oa]s (d[ií]as|tardes|noches))(?![a-zà-ÿ])/.test(s)) return "greeting";
   if (/(obrigad|agrade[cç]o|valeu|thanks|thank you|gracias)/.test(s)) return "thanks";

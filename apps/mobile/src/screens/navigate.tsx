@@ -13,6 +13,7 @@ import { Button, EmptyState, IconButton, Notice, Text } from "@/components/ui";
 import { useT, type TFn } from "@/i18n";
 import { FAR_M, useDirections, type NavStep } from "@/hooks/use-directions";
 import { useLocation } from "@/hooks/use-location";
+import { useNow } from "@/hooks/use-now";
 import { usePilgrim } from "@/store/pilgrim";
 import { color, radius, shadow, space } from "@/theme";
 
@@ -59,13 +60,14 @@ export function NavigateScreen({ id, point }: { id?: string; point?: NavPoint })
   const status = usePilgrim((s) => s.journey.status);
   const tracked = status === "walking" || status === "resting";
   const [focused, setFocused] = useState(true);
+  const now = useNow();
   useFocusEffect(useCallback(() => { setFocused(true); return () => setFocused(false); }, []));
 
   // Com a etapa em curso o LocationTracker global já segue o GPS; fora disso segue-se aqui, só com o ecrã à vista.
   const loc = useLocation({ watch: focused && !tracked });
   const { request, last } = loc;
   useEffect(() => { void request(); }, [request]);
-  const from = last && Date.now() - last.at < 10 * 60 * 1000 ? { lon: last.lon, lat: last.lat } : null;
+  const from = last && now - last.at < 10 * 60 * 1000 ? { lon: last.lon, lat: last.lat } : null;
   const dest: Dest | null = useMemo(() => {
     if (poi) {
       const st = route.stages.find((x) => poi.routeKm >= x.startKm && poi.routeKm <= x.endKm) ?? getStage(1)!;
@@ -83,14 +85,18 @@ export function NavigateScreen({ id, point }: { id?: string; point?: NavPoint })
   const [locateKey, setLocateKey] = useState(0);
   const [sheetH, setSheetH] = useState(300);
   // Reenquadra a rota inteira quando chega/recalcula ou quando a folha muda de altura (passos abertos).
-  useEffect(() => { if (dir && !navigating) setFitKey((k) => k + 1); }, [dir, sheetH]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [framed, setFramed] = useState<{ dir: typeof dir; sheetH: number }>({ dir: null, sheetH });
+  if (framed.dir !== dir || framed.sheetH !== sheetH) {
+    setFramed({ dir, sheetH });
+    if (dir && !navigating) setFitKey((k) => k + 1);
+  }
 
   if (!dest) return <Page><AppHeader title={t("common.directions")} /><EmptyState title={t("common.unknown")} /></Page>;
 
   const far = !!dir && dir.source === "straight" && dir.distanceM > FAR_M;
   const remainingM = progress?.remainingM ?? dir?.distanceM ?? 0;
   const minutes = Math.max(1, estimateMinutes(remainingM / 1000, 0, pace));
-  const arrival = new Date(Date.now() + minutes * 60000).toLocaleTimeString(intl, { hour: "2-digit", minute: "2-digit" });
+  const arrival = new Date(now + minutes * 60000).toLocaleTimeString(intl, { hour: "2-digit", minute: "2-digit" });
   const next = progress?.next ?? dir?.steps[1] ?? null;
   const arrived = !!progress?.arrived;
   const user = from ? { lon: from.lon, lat: from.lat, accuracy: last?.accuracy ?? null } : null;

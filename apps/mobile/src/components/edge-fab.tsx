@@ -19,7 +19,7 @@ export function EdgeFab({ side, label, caption, icon, background, bottomExtra = 
   const W = width;
   const insets = useSafeAreaInsets();
   const hidden = side === "right" ? W - PEEK : -(W - PEEK);
-  const x = useRef(new Animated.Value(hidden)).current;
+  const [x] = useState(() => new Animated.Value(hidden));
   const [open, setOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 

@@ -70,7 +70,7 @@
   addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
   addEventListener("scroll", close, { passive: true });
 
-  // Mapa dos 4 Caminhos (gerado no build). Há uma versão desktop e uma compacta.
+  // Mapa dos Caminhos (gerado no build). Há uma versão desktop e uma compacta.
   // "Um dia no Caminho": o telemóvel mostra o momento mais perto do meio do ecrã.
   const steps = $$(".ht-step");
   const screens = $$(".ht-screens img");

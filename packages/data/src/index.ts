@@ -81,7 +81,8 @@ export type RouteId = "portugues-central" | "portugues-costa" | "portugues-inter
 export const ROUTE_CATALOG: { id: RouteId; name: string; status: "available" | "in_validation" | "planned"; from?: string; to?: string; approxKm?: number }[] = [
   { id: "portugues-central", name: "Caminho Português Central", status: "available", from: "Porto", to: "Santiago", approxKm: 245 },
   { id: "frances", name: "Caminho Francês", status: "available", from: "Saint-Jean-Pied-de-Port", to: "Santiago", approxKm: 768 },
-  { id: "norte", name: "Caminho do Norte", status: "available", from: "Irún", to: "Santiago", approxKm: 840 },
+  // Norte: traçado importado, mas sem altimetria nem pontos de interesse (água, farmácias, alojamento).
+  { id: "norte", name: "Caminho do Norte", status: "in_validation", from: "Irún", to: "Santiago", approxKm: 840 },
   { id: "ingles", name: "Caminho Inglês", status: "available", from: "Ferrol", to: "Santiago", approxKm: 112 },
   { id: "portugues-costa", name: "Caminho Português da Costa", status: "in_validation" },
   { id: "variante-espiritual", name: "Variante Espiritual", status: "planned" },
@@ -89,6 +90,9 @@ export const ROUTE_CATALOG: { id: RouteId; name: string; status: "available" | "
   { id: "primitivo", name: "Caminho Primitivo", status: "planned" },
   { id: "via-de-la-plata", name: "Via de la Plata", status: "planned" },
 ];
+
+/** Só as rotas disponíveis podem ficar ativas na app. */
+export const isRouteAvailable = (id: RouteId) => ROUTE_CATALOG.some((r) => r.id === id && r.status === "available");
 
 export type PoiMeta = { importedAt: string; source: string; license: string; attribution: string; count: number; pois: Poi[] };
 /** `services` vem de services-<rota>.json (importado à parte) e é juntado aos pontos de interesse ao carregar a rota. */
@@ -213,6 +217,11 @@ export function formatKm(km: number, locale = "pt-PT") {
 }
 
 /* ───────── planeador ───────── */
+/** AAAA-MM-DD no fuso do telemóvel. toISOString() converte para UTC e, em Portugal ou Espanha, recua um dia. */
+export function localDate(d: Date) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 export type PlanDay = { day: number; date: string | null; kind: "walk" | "rest"; stages: number[]; fromName: string; toName: string; distanceKm: number; ascentM: number | null; minutes: number };
 
 /**
@@ -247,7 +256,7 @@ export function buildPlan(opts: { fromStage?: number; toStage?: number; dailyKm:
   }
   if (opts.startDate) {
     const start = new Date(opts.startDate + "T00:00:00");
-    out.forEach((d, i) => { const dt = new Date(start); dt.setDate(start.getDate() + i); d.date = dt.toISOString().slice(0, 10); });
+    out.forEach((d, i) => { const dt = new Date(start); dt.setDate(start.getDate() + i); d.date = localDate(dt); });
   }
   return out;
 }

@@ -13,6 +13,7 @@ import { Badge, Button, IconButton, Notice, Text } from "@/components/ui";
 import { useT } from "@/i18n";
 import { useJourney } from "@/hooks/use-journey";
 import { useLocation } from "@/hooks/use-location";
+import { useNow } from "@/hooks/use-now";
 import { usePilgrim } from "@/store/pilgrim";
 import { prefetchStage } from "@/utils/offline";
 import { alpha, color, radius, shadow, space, TAB_BAR_HEIGHT } from "@/theme";
@@ -46,6 +47,7 @@ export function MapScreen() {
   const [locateKey, setLocateKey] = useState(0);
   const [follow, setFollow] = useState(false);
   const [focused, setFocused] = useState(true);
+  const now = useNow();
   useFocusEffect(useCallback(() => { setFocused(true); return () => setFocused(false); }, []));
 
   const walking = journey.status === "walking";
@@ -58,15 +60,16 @@ export function MapScreen() {
     if (focused && permission === "granted" && (!lastLoc || Date.now() - lastLoc.at > 120000)) void requestLoc();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focused, permission]);
-  useEffect(() => { if (!walking) setFollow(false); }, [walking]);
+  if (follow && !walking) setFollow(false);
   const stage = route.stages.find((s) => s.number === viewStage) ?? route.stages[0];
   const isCurrent = stage.number === journey.currentStage;
   const minutes = estimateMinutes(stage.distanceKm, stage.ascentM, pace);
   const diff = difficulty(stage.distanceKm, stage.ascentM);
 
+  const { startKm, endKm } = stage;
   const mapPois = useMemo(
-    () => allPois.filter((p) => layers.includes(p.category) && p.routeKm >= stage.startKm - 2 && p.routeKm <= stage.endKm + 2 && p.distanceToRouteM < 2500).map((p) => ({ id: p.id, category: p.category, name: p.name, lon: p.lon, lat: p.lat })),
-    [layers, stage],
+    () => allPois.filter((p) => layers.includes(p.category) && p.routeKm >= startKm - 2 && p.routeKm <= endKm + 2 && p.distanceToRouteM < 2500).map((p) => ({ id: p.id, category: p.category, name: p.name, lon: p.lon, lat: p.lat })),
+    [layers, startKm, endKm],
   );
   const completedNums = useMemo(() => journey.completed.map((c) => c.stage), [journey.completed]);
   const track = useMemo<LngLat[]>(() => (isCurrent ? journey.track.map((p) => [p[0], p[1]] as LngLat) : []), [journey.track, isCurrent]);
@@ -100,8 +103,9 @@ export function MapScreen() {
     setDownloading(0);
     const ok = await prefetchStage(stage, (pct) => setDownloading(pct));
     setDownloading(null);
-    markOffline(stage.number);
-    if (!ok && Platform.OS !== "web") Alert.alert(t("stage.downloaded"), t("map.mapUnavailable"));
+    if (ok) markOffline(stage.number);
+    else if (Platform.OS === "web") window.alert(t("map.downloadFailed"));
+    else Alert.alert(t("map.downloadFailed"));
   };
 
   const sheetBottom = TAB_BAR_HEIGHT + Math.max(insets.bottom, 6) + 8;
@@ -209,7 +213,7 @@ export function MapScreen() {
                 <View style={styles.metric}><Icons.descent size={16} color={color.textPrimary} /><Text variant="label" tone="textPrimary">{stage.descentM ?? "—"} m</Text></View>
                 <View style={{ flexGrow: 1 }} />
                 {offlineStages.includes(stage.number) ? <Badge label={t("stage.downloaded")} tone="success" /> : null}
-                {loc.last && Date.now() - loc.last.at < 10 * 60 * 1000 ? (() => {
+                {loc.last && now - loc.last.at < 10 * 60 * 1000 ? (() => {
                   const weak = !!loc.last.accuracy && loc.last.accuracy > 60;
                   return (
                     <View style={[styles.gpsPill, weak && { backgroundColor: color.warningBg }]}>

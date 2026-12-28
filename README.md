@@ -22,7 +22,7 @@ O Camino+ é um ecossistema para peregrinos, comércio local e entidades do Cami
 
 - **App móvel** para iPhone e Android, instalável diretamente a partir do site como PWA — sem App Store nem Google Play — e também executável de forma nativa com Expo.
 - **Site institucional** com o percurso real num mapa interativo, um planeador de etapas e a instalação da app por QR.
-- **Camada de dados partilhada** com o traçado, as etapas e os serviços de quatro rotas — Português Central, Francês, do Norte e Inglês —, obtidos de fontes abertas e verificáveis.
+- **Camada de dados partilhada** com o traçado, as etapas e os serviços de três rotas — Português Central, Francês e Inglês —, obtidos de fontes abertas e verificáveis.
 
 > **Estado:** versão de pré-visualização. A app e o site funcionam com dados reais; contas, pagamentos e a persistência de contactos de parceiros ainda não estão ativos (ver [Roteiro](#roteiro)).
 
@@ -41,7 +41,7 @@ O Camino+ é um ecossistema para peregrinos, comércio local e entidades do Cami
 | Área | O que faz |
 |---|---|
 | Início | Etapa atual, progresso até Santiago e atalhos para as áreas principais |
-| O meu Caminho | Etapas da rota escolhida (Português Central, Francês, do Norte ou Inglês) com distância, desnível e dificuldade; o progresso é guardado por rota |
+| O meu Caminho | Etapas da rota escolhida (Português Central, Francês ou Inglês) com distância, desnível e dificuldade; o progresso é guardado por rota |
 | Mapa e navegação | Traçado OSM, perfil de altimetria, posição GPS e aviso a mais de 120 m do percurso |
 | Alojamentos e serviços | Albergues, água, farmácias, saúde, restaurantes e lojas ao longo do percurso (OpenStreetMap) |
 | Assistente | Respostas sobre a etapa com fonte e grau de confiança; deteta urgências e encaminha para o 112 |
@@ -125,11 +125,24 @@ npm run dev
 
 As chaves privadas nunca são expostas ao cliente. Use `.env.local` (ignorado pelo Git).
 
+## Apps para iPhone e Android
+
+O seguimento com o ecrã bloqueado e o aviso de desvio só existem nas apps compiladas (não no Expo Go nem na web).
+
+```bash
+cd apps/mobile
+npx eas-cli build --profile preview --platform android   # APK para testar
+npx eas-cli build --profile production --platform all    # para as lojas
+npx eas-cli submit --profile production --platform all
+```
+
+São precisas contas de programador na Apple e na Google.
+
 ## Verificação
 
 ```bash
 cd apps/web    && npm run typecheck && npm run lint && npm run check:icons
-cd apps/mobile && npx tsc --noEmit && npm run check:icons
+cd apps/mobile && npx tsc --noEmit && npm test && npm run check:icons
 ```
 
 `check:icons` garante que a app e o site usam a mesma biblioteca semântica de ícones (`packages/data/src/icons.ts`) e que nenhum ecrã importa o pacote de ícones diretamente.
@@ -138,7 +151,7 @@ cd apps/mobile && npx tsc --noEmit && npm run check:icons
 
 | Destino | Comando | Produção |
 |---|---|---|
-| App (PWA) — EAS Hosting | `cd apps/mobile && npx expo export -p web && npx eas-cli deploy --prod` | https://camino-plus.expo.app |
+| App (PWA) — EAS Hosting | `cd apps/mobile && npm run build:web && npx eas-cli deploy --prod` | https://camino-plus.expo.app |
 | Site — Vercel | `npx vercel deploy --prod` (a partir da raiz; projeto com Root Directory `apps/web`) | https://camino-plus.vercel.app |
 
 ## Roteiro
@@ -151,9 +164,11 @@ cd apps/mobile && npx tsc --noEmit && npm run check:icons
 - [ ] Assistente com modelo de linguagem e ferramentas (atualmente responde com dados verificados locais)
 - [ ] Pagamentos (Stripe) para planos Peregrino Plus e parceiros
 - [ ] Portais de Parceiros, Insights e Administração
-- [x] Rotas Francesa, do Norte e Inglesa (dados OSM; traçado comunitário, não certificado)
+- [x] Rotas Francesa e Inglesa (dados OSM; traçado comunitário, não certificado)
+- [ ] Caminho do Norte — traçado importado, mas sem altimetria nem pontos de interesse; escondido até os ter
 - [ ] Rotas adicionais (Português da Costa, Interior, Primitivo, Via de la Plata), apenas depois de verificadas — a da Costa aguarda um traçado completo Porto → Viana no OSM
-- [ ] Versões nativas nas lojas (App Store e Google Play)
+- [x] GPS com o ecrã bloqueado, aviso de desvio e mapa offline nas apps (testado em emulador Android; falta iPhone)
+- [ ] Publicação na App Store e no Google Play
 
 ## Licença
 

@@ -30,7 +30,7 @@ export function CaminoMap(props: CaminoMapProps) {
   const host = useRef<React.ComponentRef<typeof View>>(null);
   const ready = useRef(false);
   const latest = useRef(props);
-  latest.current = props;
+  useEffect(() => { latest.current = props; });
   const { currentStage, completed, track, pois, user, fitKey, locateKey, follow, directions, directionsFitKey } = props;
 
   useEffect(() => {

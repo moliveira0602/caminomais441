@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Bibliotecas minificadas e ecrãs exportados, copiados para o site.
+    "public/**",
   ]),
 ]);
 
